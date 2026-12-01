@@ -16,6 +16,14 @@ class CreneauRepository:
     def trouver(self, creneau_id: int) -> sqlite3.Row | None:
         return self.conn.execute("SELECT * FROM creneaux WHERE id = ?", (creneau_id,)).fetchone()
 
+    def lister_libres(self, date: str) -> list[sqlite3.Row]:
+        """UC2 : créneaux LIBRE d'une date (AAAA-MM-JJ), triés par heure de début puis terrain."""
+        return self.conn.execute(
+            "SELECT id, terrain, date, heure_debut, heure_fin, prix FROM creneaux "
+            "WHERE date = ? AND statut = 'LIBRE' ORDER BY heure_debut, terrain, id",
+            (date,),
+        ).fetchall()
+
     def bloquer_si_libre(self, creneau_id: int) -> bool:
         """Passe le créneau de LIBRE à RESERVE de façon atomique."""
         cur = self.conn.execute(

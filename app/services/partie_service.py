@@ -95,8 +95,13 @@ class PartieService:
         return self.details(partie_id)
 
     def lister_ouvertes(self, niveau: int | None, maintenant: datetime) -> list[dict]:
-        """US Lister et filtrer – Rayen Guedri. Parties encore ouvertes aux inscriptions."""
-        raise NotImplementedError("Lister et filtrer – à implémenter (Rayen Guedri)")
+        """US Lister et filtrer – Rayen Guedri. Parties encore ouvertes aux inscriptions.
+
+        Seules les parties OUVERTE à plus de 6 h du créneau (RG8) sont renvoyées,
+        filtrées sur le niveau du joueur si `niveau` est donné (RG5), triées par date de créneau.
+        """
+        return [dict(partie) for partie in self.parties.lister_ouvertes(niveau)
+                if not self.inscriptions_fermees(partie, maintenant)]
 
     def quitter(self, partie_id: int, joueur_id: int, maintenant: datetime) -> dict:
         """US Quitter une partie – Khalil Chikhaoui. Interdit à l'organisateur et après H-6."""

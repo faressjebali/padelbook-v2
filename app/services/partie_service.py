@@ -7,8 +7,9 @@ import sqlite3
 from datetime import datetime, timedelta
 
 from app.exceptions import (
-    ActionNonAutoriseeException, DejaInscritException, InscriptionsFermeesException,
-    JoueurIntrouvableException, NiveauIncompatibleException, NiveauInvalideException,
+    ActionNonAutoriseeException, ChoixInvalideException, DecisionImpossibleException,
+    DejaInscritException, InscriptionsFermeesException, JoueurIntrouvableException,
+    NiveauIncompatibleException, NiveauInvalideException, NonInscritException,
     PartieCompleteException, PartieDejaOuverteException, PartieIntrouvableException,
     ReservationNonAutoriseeException,
 )
@@ -143,13 +144,90 @@ class PartieService:
                 if not self.inscriptions_fermees(partie, maintenant)]
 
     def quitter(self, partie_id: int, joueur_id: int, maintenant: datetime) -> dict:
-        """US Quitter une partie – Khalil Chikhaoui. Interdit à l'organisateur et après H-6."""
-        raise NotImplementedError("Quitter une partie – à implémenter (Khalil Chikhaoui)")
+        """US Quitter une partie – Khalil Chikhaoui. Interdit à l'organisateur et après H-6.
+
+        404 partie inexistante ou joueur non inscrit · 403 organisateur · 409 après H-6.
+        La place est rendue ; une partie COMPLETE redevient OUVERTE.
+        """
+        partie = self.parties.trouver(partie_id)
+        if partie is None:
+            raise PartieIntrouvableException(partie_id)                          # 404
+        if partie["organisateur_id"] == joueur_id:
+            raise ActionNonAutoriseeException(                                   # 403
+                "L'organisateur ne peut pas quitter sa propre partie")
+        if self.inscriptions_fermees(self.creneaux.trouver(partie["creneau_id"]), maintenant):
+            raise InscriptionsFermeesException(                                  # 409 (RG8)
+                "Désinscriptions fermées : moins de 6 heures avant le créneau")
+        if not self.parties.est_inscrit(partie_id, joueur_id):
+            raise NonInscritException(                                           # 404
+                f"Le joueur {joueur_id} n'est pas inscrit à la partie {partie_id}")
+
+        try:
+            self.conn.execute("BEGIN IMMEDIATE")
+            if not self.parties.liberer_place(partie_id, joueur_id):
+                # Le joueur a quitté entre-temps (double clic) : rien n'est modifié.
+                raise NonInscritException(
+                    f"Le joueur {joueur_id} n'est pas inscrit à la partie {partie_id}")
+            self.conn.commit()
+        except Exception:
+            self.conn.rollback()
+            raise
+
+        return self.details(partie_id)
 
     def decider(self, partie_id: int, organisateur_id: int, choix: str, maintenant: datetime) -> dict:
-        """US Règle des 6 heures – Khalil Chikhaoui. choix = 'MAINTENIR' ou 'ANNULER'."""
-        raise NotImplementedError("Règle des 6 heures – à implémenter (Khalil Chikhaoui)")
+        """US Règle des 6 heures – Khalil Chikhaoui. choix = 'MAINTENIR' ou 'ANNULER'.
+
+        Possible seulement entre H-6 et H-2, sur une partie encore OUVERTE (donc incomplète).
+        404 partie inexistante · 403 pas l'organisateur · 409 hors délai ou déjà décidée · 422 choix invalide.
+        """
+        if choix not in ("MAINTENIR", "ANNULER"):
+            raise ChoixInvalideException(f"Choix {choix!r} invalide : MAINTENIR ou ANNULER")  # 422
+        partie = self.parties.trouver(partie_id)
+        if partie is None:
+            raise PartieIntrouvableException(partie_id)                          # 404
+        if partie["organisateur_id"] != organisateur_id:
+            raise ActionNonAutoriseeException(                                   # 403
+                "Seul l'organisateur peut maintenir ou annuler la partie")
+        debut = self.debut_creneau(self.creneaux.trouver(partie["creneau_id"]))
+        if maintenant < debut - DELAI_FERMETURE:
+            raise DecisionImpossibleException(                                   # 409
+                "La décision n'est possible qu'à moins de 6 heures du créneau")
+        if maintenant >= debut - DELAI_ANNULATION_AUTO:
+            raise DecisionImpossibleException(                                   # 409
+                "Trop tard : sans décision 2 heures avant, la partie est annulée automatiquement")
+
+        try:
+            self.conn.execute("BEGIN IMMEDIATE")
+            fait = (self.parties.maintenir_si_ouverte(partie_id) if choix == "MAINTENIR"
+                    else self.parties.annuler_si_ouverte(partie_id))
+            if not fait:
+                raise DecisionImpossibleException(                               # 409
+                    f"La partie {partie_id} n'est plus OUVERTE (complète ou déjà décidée)")
+            self.conn.commit()
+        except Exception:
+            self.conn.rollback()
+            raise
+
+        return self.details(partie_id)
 
     def annuler_parties_sans_decision(self, maintenant: datetime) -> list[int]:
-        """US Règle des 6 heures – Khalil Chikhaoui. Annule les parties incomplètes à H-2."""
-        raise NotImplementedError("Règle des 6 heures – à implémenter (Khalil Chikhaoui)")
+        """US Règle des 6 heures – Khalil Chikhaoui. Annule les parties incomplètes à H-2.
+
+        Toute partie encore OUVERTE à 2 heures ou moins de son créneau passe ANNULEE
+        et son créneau redevient LIBRE. Retourne les identifiants des parties annulées.
+        Appelée périodiquement par app/planificateur.py.
+        """
+        a_annuler = [partie["id"] for partie in self.parties.lister_ouvertes_avec_creneau()
+                     if maintenant >= self.debut_creneau(partie) - DELAI_ANNULATION_AUTO]
+        annulees = []
+        for partie_id in a_annuler:
+            try:
+                self.conn.execute("BEGIN IMMEDIATE")
+                if self.parties.annuler_si_ouverte(partie_id):   # False : décidée entre-temps
+                    annulees.append(partie_id)
+                self.conn.commit()
+            except Exception:
+                self.conn.rollback()
+                raise
+        return annulees

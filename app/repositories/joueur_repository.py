@@ -15,4 +15,5 @@ class JoueurRepository:
 
     def changer_niveau(self, joueur_id: int, niveau: int) -> bool:
         """US UC9 – Idriss Rebah. Retourne True si le joueur existait."""
-        raise NotImplementedError("UC9 – à implémenter (Idriss Rebah)")
+        cur = self.conn.execute("UPDATE joueurs SET niveau = ? WHERE id = ?", (niveau, joueur_id))
+        return cur.rowcount == 1

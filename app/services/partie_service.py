@@ -64,7 +64,35 @@ class PartieService:
 
     def rejoindre(self, partie_id: int, joueur_id: int, maintenant: datetime) -> dict:
         """US UC8 – Fares Jebali. Scénario nominal et alternatifs A1–A5 de la fiche."""
-        raise NotImplementedError("UC8 – à implémenter (Fares Jebali)")
+        partie = self.parties.trouver(partie_id)
+        if partie is None:                                                   # A1
+            raise PartieIntrouvableException(partie_id)
+        if self.inscriptions_fermees(self.creneaux.trouver(partie["creneau_id"]), maintenant):
+            raise InscriptionsFermeesException("Inscriptions fermées : moins de 6 heures avant le créneau")  # A2
+        joueur = self.joueurs.trouver(joueur_id)
+        if joueur is None:
+            raise JoueurIntrouvableException(joueur_id)
+        if not self.niveau_compatible(joueur["niveau"], partie):             # A3
+            raise NiveauIncompatibleException(
+                f"Niveau {joueur['niveau']} hors de la fourchette {partie['niveau_min']}-{partie['niveau_max']}")
+        if self.parties.est_inscrit(partie_id, joueur_id):                   # A4
+            raise DejaInscritException(f"Le joueur {joueur_id} est déjà inscrit à cette partie")
+
+        try:
+            self.conn.execute("BEGIN IMMEDIATE")
+            if not self.parties.prendre_place_si_libre(partie_id):          # A5 (RG7)
+                raise PartieCompleteException(f"La partie {partie_id} est complète")
+            self.parties.ajouter_participant(partie_id, joueur_id)
+            self.conn.commit()
+        except sqlite3.IntegrityError:
+            # Le même joueur a envoyé deux demandes en même temps : la contrainte UNIQUE tranche.
+            self.conn.rollback()
+            raise DejaInscritException(f"Le joueur {joueur_id} est déjà inscrit à cette partie")
+        except Exception:
+            self.conn.rollback()
+            raise
+
+        return self.details(partie_id)
 
     def lister_ouvertes(self, niveau: int | None, maintenant: datetime) -> list[dict]:
         """US Lister et filtrer – Rayen Guedri. Parties encore ouvertes aux inscriptions."""

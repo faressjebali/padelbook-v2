@@ -11,3 +11,48 @@ class ConflitReservationException(Exception):
     def __init__(self, creneau_id: int):
         super().__init__(f"Le créneau {creneau_id} est déjà réservé")
         self.creneau_id = creneau_id
+
+# --- Parties ouvertes (UC7, UC8, UC9) ---------------------------------------
+
+class JoueurIntrouvableException(Exception):
+    def __init__(self, joueur_id: int):
+        super().__init__(f"Joueur {joueur_id} introuvable")
+        self.joueur_id = joueur_id
+
+
+class NiveauInvalideException(Exception):
+    """Niveau hors de 1–7, ou niveau minimum supérieur au maximum."""
+
+
+class PartieIntrouvableException(Exception):
+    def __init__(self, partie_id: int):
+        super().__init__(f"Partie {partie_id} introuvable")
+        self.partie_id = partie_id
+
+
+class ReservationNonAutoriseeException(Exception):
+    """UC7-A1 : le créneau n'est pas réservé par ce joueur."""
+
+
+class PartieDejaOuverteException(Exception):
+    """UC7-A2 : une partie existe déjà sur ce créneau."""
+
+
+class InscriptionsFermeesException(Exception):
+    """RG8 : moins de 6 heures avant le créneau."""
+
+
+class NiveauIncompatibleException(Exception):
+    """RG5 : le niveau du joueur n'est pas dans la fourchette de la partie."""
+
+
+class DejaInscritException(Exception):
+    """RG6 : le joueur est déjà inscrit à cette partie."""
+
+
+class PartieCompleteException(Exception):
+    """RG7 : plus aucune place libre."""
+
+
+class ActionNonAutoriseeException(Exception):
+    """Action réservée à l'organisateur, ou interdite à l'organisateur (ex. quitter sa propre partie)."""

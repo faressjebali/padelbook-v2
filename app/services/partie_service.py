@@ -1,0 +1,77 @@
+"""Logique métier des parties ouvertes (UC7, UC8) – règles RG4 à RG8.
+
+Voir docs/fiche-parties-ouvertes.md. Les règles partagées (RG5, RG8) sont dans le
+socle ; chaque User Story a sa méthode, à implémenter par son responsable.
+"""
+import sqlite3
+from datetime import datetime, timedelta
+
+from app.repositories.creneau_repository import CreneauRepository
+from app.repositories.joueur_repository import JoueurRepository
+from app.repositories.partie_repository import PartieRepository
+from app.repositories.reservation_repository import ReservationRepository
+
+OUVERTE = "OUVERTE"
+COMPLETE = "COMPLETE"
+MAINTENUE = "MAINTENUE"
+ANNULEE = "ANNULEE"
+
+DELAI_FERMETURE = timedelta(hours=6)          # RG8 : inscriptions fermées 6 h avant
+DELAI_ANNULATION_AUTO = timedelta(hours=2)    # RG8 : sans décision, annulation 2 h avant
+
+
+class PartieService:
+    def __init__(self, conn: sqlite3.Connection):
+        self.conn = conn
+        self.parties = PartieRepository(conn)
+        self.creneaux = CreneauRepository(conn)
+        self.joueurs = JoueurRepository(conn)
+        self.reservations = ReservationRepository(conn)
+
+    # --- Règles partagées (socle) ---------------------------------------------
+
+    @staticmethod
+    def debut_creneau(creneau) -> datetime:
+        return datetime.fromisoformat(f"{creneau['date']}T{creneau['heure_debut']}")
+
+    def inscriptions_fermees(self, creneau, maintenant: datetime) -> bool:
+        """RG8 : à moins de 6 heures du créneau, plus d'inscription ni de désinscription."""
+        return maintenant >= self.debut_creneau(creneau) - DELAI_FERMETURE
+
+    @staticmethod
+    def niveau_compatible(niveau: int, partie) -> bool:
+        """RG5 : le niveau du joueur est dans la fourchette de la partie."""
+        return partie["niveau_min"] <= niveau <= partie["niveau_max"]
+
+    def details(self, partie_id: int) -> dict:
+        """La partie et la liste de ses joueurs, prête à être renvoyée par l'API."""
+        partie = dict(self.parties.trouver(partie_id))
+        partie["joueurs"] = [dict(j) for j in self.parties.participants(partie_id)]
+        return partie
+
+    # --- User Stories ----------------------------------------------------------
+
+    def ouvrir_partie(self, organisateur_id: int, creneau_id: int,
+                      niveau_min: int, niveau_max: int, maintenant: datetime) -> dict:
+        """US UC7 – Ala Bouzidi. Scénario nominal et alternatifs A1–A3 de la fiche."""
+        raise NotImplementedError("UC7 – à implémenter (Ala Bouzidi)")
+
+    def rejoindre(self, partie_id: int, joueur_id: int, maintenant: datetime) -> dict:
+        """US UC8 – Fares Jebali. Scénario nominal et alternatifs A1–A5 de la fiche."""
+        raise NotImplementedError("UC8 – à implémenter (Fares Jebali)")
+
+    def lister_ouvertes(self, niveau: int | None, maintenant: datetime) -> list[dict]:
+        """US Lister et filtrer – Rayen Guedri. Parties encore ouvertes aux inscriptions."""
+        raise NotImplementedError("Lister et filtrer – à implémenter (Rayen Guedri)")
+
+    def quitter(self, partie_id: int, joueur_id: int, maintenant: datetime) -> dict:
+        """US Quitter une partie – Khalil Chikhaoui. Interdit à l'organisateur et après H-6."""
+        raise NotImplementedError("Quitter une partie – à implémenter (Khalil Chikhaoui)")
+
+    def decider(self, partie_id: int, organisateur_id: int, choix: str, maintenant: datetime) -> dict:
+        """US Règle des 6 heures – Khalil Chikhaoui. choix = 'MAINTENIR' ou 'ANNULER'."""
+        raise NotImplementedError("Règle des 6 heures – à implémenter (Khalil Chikhaoui)")
+
+    def annuler_parties_sans_decision(self, maintenant: datetime) -> list[int]:
+        """US Règle des 6 heures – Khalil Chikhaoui. Annule les parties incomplètes à H-2."""
+        raise NotImplementedError("Règle des 6 heures – à implémenter (Khalil Chikhaoui)")

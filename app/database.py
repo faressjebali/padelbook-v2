@@ -20,6 +20,32 @@ CREATE TABLE IF NOT EXISTS reservations (
     statut        TEXT    NOT NULL,
     date_creation TEXT    NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+
+-- Parties ouvertes (UC7, UC8, UC9) : voir docs/fiche-parties-ouvertes.md
+CREATE TABLE IF NOT EXISTS joueurs (
+    id      INTEGER PRIMARY KEY AUTOINCREMENT,
+    nom     TEXT    NOT NULL,
+    niveau  INTEGER NOT NULL CHECK (niveau BETWEEN 1 AND 7)
+);
+
+CREATE TABLE IF NOT EXISTS parties (
+    id              INTEGER PRIMARY KEY AUTOINCREMENT,
+    creneau_id      INTEGER NOT NULL UNIQUE REFERENCES creneaux(id),
+    organisateur_id INTEGER NOT NULL REFERENCES joueurs(id),
+    niveau_min      INTEGER NOT NULL CHECK (niveau_min BETWEEN 1 AND 7),
+    niveau_max      INTEGER NOT NULL CHECK (niveau_max BETWEEN 1 AND 7),
+    places_libres   INTEGER NOT NULL DEFAULT 3 CHECK (places_libres BETWEEN 0 AND 3),
+    statut          TEXT    NOT NULL DEFAULT 'OUVERTE',
+    date_creation   TEXT    NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS participations (
+    id               INTEGER PRIMARY KEY AUTOINCREMENT,
+    partie_id        INTEGER NOT NULL REFERENCES parties(id),
+    joueur_id        INTEGER NOT NULL REFERENCES joueurs(id),
+    date_inscription TEXT    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE (partie_id, joueur_id)
+);
 """
 
 

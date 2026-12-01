@@ -15,3 +15,9 @@ class ReservationRepository:
 
     def trouver(self, reservation_id: int) -> sqlite3.Row | None:
         return self.conn.execute("SELECT * FROM reservations WHERE id = ?", (reservation_id,)).fetchone()
+
+    def trouver_par_creneau(self, creneau_id: int) -> sqlite3.Row | None:
+        """Un créneau a au plus une réservation."""
+        return self.conn.execute(
+            "SELECT * FROM reservations WHERE creneau_id = ?", (creneau_id,)).fetchone()
+    

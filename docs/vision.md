@@ -40,10 +40,12 @@
 → On traite d'abord **UC3**, le UC à risque technique
 
 ## 5. Planification
-| Phase | Itération | Contenu | Jalon (tag) |
-|---|---|---|---|
-| Inception | – | vision, acteurs, UC | Objectifs |
-| Élaboration | It1 | architecture de base UC3 + CI | `v0.1-elaboration` |
-| Construction | It2 | UC3 complet, UC4, UC2 | `v0.2-construction` |
-| Construction | It3 | UC5, UC1, UC6 | `v0.3-construction` |
-| Transition | – | déploiement, retours utilisateurs | `v1.0` |
+| Phase | Itération | Contenu | Jalon de fin de phase | Tag |
+|---|---|---|---|---|
+| Inception | – | vision, acteurs, UC, priorisation | Objectifs du cycle de vie | `v0.0-inception` |
+| Élaboration | It1 | architecture de base UC3 + CI | Architecture du cycle de vie | `v0.1-elaboration` |
+| Construction | It2 | UC3 complet, UC4, UC2 | – (fin d'itération) | `v0.2-construction` |
+| Construction | It3 | UC5, UC1, UC6 | Capacité opérationnelle initiale | `v0.3-construction` |
+| Transition | – | déploiement, retours utilisateurs | Livraison du produit | `v1.0` |
+
+3 itérations (It1, It2, It3) réparties sur les 4 phases. Chaque phase est un milestone GitHub, et chaque jalon est un tag Git.

@@ -2,7 +2,9 @@
 
 **A booking API for a padel club, where two players can never book the same court at the same time.**
 
-Built for the *Unified Process & Agile approaches* course at INSAT, following the Unified Process (inception, then elaboration iterations), with tagged milestones (`v0.0-inception`, `v0.1-elaboration`).
+Built for the *Unified Process & Agile approaches* course at INSAT, following the Unified Process (inception, then elaboration iterations), with tagged milestones (`v0.0-inception`, `v0.1-elaboration`, `v0.2-construction`).
+
+![CI](https://github.com/faressjebali/padelbook-v2/actions/workflows/ci.yml/badge.svg)
 
 ## The problem
 
@@ -39,7 +41,19 @@ HTTP request → Controller → Service → Repository → SQLite
 | Service | business rules and transaction |
 | Repository | SQL reads and writes |
 
-Design documents (in French) are in [`docs/`](docs/): vision and use-case prioritization, use-case diagram (PlantUML), base architecture.
+Design documents (in French):
+
+| TP | Deliverable | File |
+|---|---|---|
+| TP1 – Énoncé | vision, actors, UC, prioritization, planning | [`docs/vision.md`](docs/vision.md) |
+| TP1 – Partie 1 | use-case diagram (PlantUML) | [`docs/diagrammes/uc.puml`](docs/diagrammes/uc.puml) |
+| TP1 – Partie 1 | base architecture | [`docs/architecture.md`](docs/architecture.md) |
+| TP1 – Partie 2 | UC3 sheet | [`docs/fiche-uc3.md`](docs/fiche-uc3.md) |
+| TP1 – Partie 2 | class & sequence diagrams | [`docs/diagrammes/`](docs/diagrammes/) |
+| TP1 – Partie 2 | traceability UC → ticket → branch → classes → tests | [`docs/tracabilite.md`](docs/tracabilite.md) |
+| Suite TP1 (2TUP) – Q1 | functional / technical requirements | [`docs/exigences.md`](docs/exigences.md) |
+| Suite TP1 (2TUP) – Q2 | Y diagram | [`docs/diagrammes/y-2tup.puml`](docs/diagrammes/y-2tup.puml) |
+| Suite TP1 (2TUP) – Q3 | answers | [`docs/reponses-2tup.md`](docs/reponses-2tup.md) |
 
 ## Stack
 

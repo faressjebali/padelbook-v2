@@ -14,9 +14,13 @@ class ReservationRepository:
         return cur.lastrowid
 
     def trouver(self, reservation_id: int) -> sqlite3.Row | None:
-        return self.conn.execute("SELECT * FROM reservations WHERE id = ?", (reservation_id,)).fetchone()
+        return self.conn.execute(
+            "SELECT * FROM reservations WHERE id = ?",
+            (reservation_id,),
+        ).fetchone()
 
     def annuler(self, reservation_id: int) -> bool:
+        """UC5 : annuler une réservation."""
         cur = self.conn.execute(
             """
             UPDATE reservations
@@ -27,3 +31,14 @@ class ReservationRepository:
             (reservation_id,),
         )
         return cur.rowcount == 1
+
+    def trouver_par_creneau(self, creneau_id: int) -> sqlite3.Row | None:
+        """UC7 : retrouver la réservation active d'un créneau."""
+        return self.conn.execute(
+            """
+            SELECT * FROM reservations
+            WHERE creneau_id = ?
+            AND statut != 'ANNULEE'
+            """,
+            (creneau_id,),
+        ).fetchone()

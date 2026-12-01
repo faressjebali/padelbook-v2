@@ -16,6 +16,8 @@ from app.repositories.creneau_repository import CreneauRepository
 from app.repositories.joueur_repository import JoueurRepository
 from app.repositories.partie_repository import PartieRepository
 from app.repositories.reservation_repository import ReservationRepository
+from app.services.joueur_service import JoueurService
+from app.exceptions import CreneauIntrouvableException
 
 OUVERTE = "OUVERTE"
 COMPLETE = "COMPLETE"
@@ -59,8 +61,45 @@ class PartieService:
 
     def ouvrir_partie(self, organisateur_id: int, creneau_id: int,
                       niveau_min: int, niveau_max: int, maintenant: datetime) -> dict:
-        """US UC7 – Ala Bouzidi. Scénario nominal et alternatifs A1–A3 de la fiche."""
-        raise NotImplementedError("UC7 – à implémenter (Ala Bouzidi)")
+        """US UC7 – Ala Bouzidi."""
+        self.verifier_niveaux(niveau_min, niveau_max)                        # 422
+        creneau = self.creneaux.trouver(creneau_id)
+        if creneau is None:
+            raise CreneauIntrouvableException(creneau_id)                    # 404
+        if self.joueurs.trouver(organisateur_id) is None:
+            raise JoueurIntrouvableException(organisateur_id)                # 404
+        reservation = self.reservations.trouver_par_creneau(creneau_id)
+        if reservation is None or reservation["joueur_id"] != organisateur_id:
+            raise ReservationNonAutoriseeException(                          # 403
+                f"Le créneau {creneau_id} n'est pas réservé par le joueur {organisateur_id}")
+        if self.parties.trouver_par_creneau(creneau_id) is not None:         # 409
+            raise PartieDejaOuverteException(f"Une partie est déjà ouverte sur le créneau {creneau_id}")
+        if self.inscriptions_fermees(creneau, maintenant):                   # 409 (moins de 6 h)
+            raise InscriptionsFermeesException("Impossible d'ouvrir une partie à moins de 6 heures du créneau")
+
+        try:
+            self.conn.execute("BEGIN IMMEDIATE")
+            partie_id = self.parties.creer(creneau_id, organisateur_id, niveau_min, niveau_max)
+            self.parties.ajouter_participant(partie_id, organisateur_id)     # l'organisateur = 1er joueur
+            self.conn.commit()
+        except sqlite3.IntegrityError:
+            # Deux ouvertures en même temps sur le même créneau : la base refuse la 2e.
+            self.conn.rollback()
+            raise PartieDejaOuverteException(f"Une partie est déjà ouverte sur le créneau {creneau_id}")
+        except Exception:
+            self.conn.rollback()
+            raise
+
+        return self.details(partie_id)
+
+    @staticmethod
+    def verifier_niveaux(niveau_min: int, niveau_max: int) -> None:
+        """Chaque niveau entre 1 et 7, et minimum <= maximum."""
+        JoueurService.verifier_niveau(niveau_min)
+        JoueurService.verifier_niveau(niveau_max)
+        if niveau_min > niveau_max:
+            raise NiveauInvalideException(
+                f"Niveau minimum {niveau_min} supérieur au niveau maximum {niveau_max}")
 
     def rejoindre(self, partie_id: int, joueur_id: int, maintenant: datetime) -> dict:
         """US UC8 – Fares Jebali. Scénario nominal et alternatifs A1–A5 de la fiche."""

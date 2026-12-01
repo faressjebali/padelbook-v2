@@ -15,8 +15,20 @@ class JoueurService:
 
     def inscrire(self, nom: str, niveau: int) -> dict:
         """US UC9 – Idriss Rebah. Enregistre un joueur avec son niveau (A1 : niveau hors 1–7)."""
-        raise NotImplementedError("UC9 – à implémenter (Idriss Rebah)")
+        self.verifier_niveau(niveau)                                         # A1
+        joueur_id = self.joueurs.creer(nom, niveau)
+        return dict(self.joueurs.trouver(joueur_id))
 
     def changer_niveau(self, joueur_id: int, niveau: int) -> dict:
         """US UC9 – Idriss Rebah. Met à jour le niveau d'un joueur existant."""
-        raise NotImplementedError("UC9 – à implémenter (Idriss Rebah)")
+        self.verifier_niveau(niveau)                                         # A1
+        if not self.joueurs.changer_niveau(joueur_id, niveau):
+            raise JoueurIntrouvableException(joueur_id)
+        return dict(self.joueurs.trouver(joueur_id))
+
+    @staticmethod
+    def verifier_niveau(niveau: int) -> None:
+        """Étape 2 : le niveau doit être compris entre 1 et 7."""
+        if not NIVEAU_MIN <= niveau <= NIVEAU_MAX:
+            raise NiveauInvalideException(
+                f"Niveau {niveau} invalide : il doit être compris entre {NIVEAU_MIN} et {NIVEAU_MAX}")

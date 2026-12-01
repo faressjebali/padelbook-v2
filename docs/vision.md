@@ -23,9 +23,16 @@
 | UC4 | Payer la réservation en ligne | Joueur, Système de paiement |
 | UC5 | Annuler une réservation | Joueur |
 | UC6 | Gérer les terrains et créneaux | Gérant |
+| UC7 | Ouvrir une partie (trouver 3 partenaires) | Joueur |
+| UC8 | Rejoindre une partie ouverte | Joueur |
+| UC9 | Gérer son niveau de jeu | Joueur |
+
+UC7 à UC9 forment la fonctionnalité originale **« Parties ouvertes »** : le padel se joue à 4, un joueur qui réserve un terrain peut ouvrir les 3 autres places aux joueurs de son niveau (détail dans `fiche-parties-ouvertes.md`).
+
 **Règles métier :**
 - Une réservation n'est confirmée qu'après paiement (UC3 inclut UC4).
 - Une annulation ne donne pas lieu à remboursement.
+- Une partie ouverte se ferme 6 heures avant le créneau ; si elle n'est pas complète, l'organisateur paie les places restantes ou annule.
 
 ## 4. Priorisation (1 = faible, 3 = fort)
 | UC | Valeur métier | Risque | Impact architecture | Priorité |
@@ -36,6 +43,9 @@
 | UC5 | 2 | 2 | 1 | 2 |
 | UC1 | 1 | 1 | 2 | 3 |
 | UC6 | 2 | 1 | 1 | 3 |
+| UC8 | 3 | 3 (dernière place disputée) | 2 | **1** |
+| UC7 | 3 | 1 | 2 | 2 |
+| UC9 | 2 | 1 | 1 | 2 |
 
 → On traite d'abord **UC3**, le UC à risque technique
 

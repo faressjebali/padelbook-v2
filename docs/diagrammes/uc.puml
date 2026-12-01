@@ -11,7 +11,14 @@ rectangle PadelBook {
     usecase "UC4 - Payer la réservation en ligne" as UC4
     usecase "UC5 - Annuler une réservation" as UC5
     usecase "UC6 - Gérer les terrains et créneaux" as UC6
+    usecase "UC7 - Ouvrir une partie" as UC7
+    usecase "UC8 - Rejoindre une partie ouverte" as UC8
+    usecase "UC9 - Gérer son niveau de jeu" as UC9
 }
+Joueur --> UC7
+Joueur --> UC8
+Joueur --> UC9
+UC7 ..> UC3 : <<extend>>
 Joueur --> UC1
 Joueur --> UC2
 Joueur --> UC3

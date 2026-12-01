@@ -18,6 +18,7 @@ The elaboration iteration focuses on the riskiest use case first: **UC3 — Book
   - **201** — slot booked (status `EN_ATTENTE_PAIEMENT`, waiting for payment);
   - **409** — the slot was already taken;
   - **404** — the slot does not exist.
+- `GET /creneaux?date=YYYY-MM-DD` lists the free slots of a day (**UC2 — Check availability**): court, start/end time and price, sorted by time; an empty list if nothing is free, **422** if the date is invalid.
 - **No double booking, even under concurrency.** The slot is claimed with a single atomic SQL statement inside a transaction:
 
   ```sql

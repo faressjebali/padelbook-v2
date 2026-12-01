@@ -128,7 +128,20 @@ def test_annuler_passe_la_reservation_de_l_organisateur_annulee(client, conn, cr
 
     decider(client, partie_id, organisateur_id, "ANNULER")
 
-    assert ReservationRepository(conn).trouver_par_creneau(creneau_id)["statut"] == "ANNULEE"
+    # trouver_par_creneau ne renvoie que les réservations actives depuis l'UC5 : on lit directement la table
+    statut = conn.execute("SELECT statut FROM reservations WHERE creneau_id = ?", (creneau_id,)).fetchone()["statut"]
+    assert statut == "ANNULEE"
+
+
+def test_un_creneau_libere_par_l_annulation_peut_etre_reserve_a_nouveau(client, conn, creer_partie, creer_joueur):
+    partie_id, organisateur_id = creer_partie(dans_heures=5)
+    creneau_id = PartieRepository(conn).trouver(partie_id)["creneau_id"]
+    ReservationRepository(conn).creer(organisateur_id, creneau_id, "EN_ATTENTE_PAIEMENT")
+    decider(client, partie_id, organisateur_id, "ANNULER")
+
+    reponse = client.post("/reservations", json={"joueur_id": creer_joueur(), "creneau_id": creneau_id})
+
+    assert reponse.status_code == 201
 
 
 def test_seul_l_organisateur_decide_renvoie_403(client, creer_partie, creer_joueur):

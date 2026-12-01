@@ -1,5 +1,6 @@
 import os
 import tempfile
+from datetime import datetime, timedelta
 
 # Base de test isolée, définie AVANT d'importer l'application
 os.environ["PADELBOOK_DB"] = os.path.join(tempfile.mkdtemp(), "test.db")
@@ -23,7 +24,8 @@ def client(tmp_path, monkeypatch):
 @pytest.fixture
 def creneau_libre(client):
     conn = connect()
-    creneau_id = CreneauRepository(conn).creer("Terrain 1", "2026-11-10", "18:00", "19:30", 40.0)
+    demain = (datetime.now() + timedelta(days=1)).strftime("%Y-%m-%d")    # futur : voir bug #20
+    creneau_id = CreneauRepository(conn).creer("Terrain 1", demain, "18:00", "19:30", 40.0)
     conn.close()
     return creneau_id
 

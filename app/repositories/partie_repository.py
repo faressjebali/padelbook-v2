@@ -69,5 +69,20 @@ class PartieRepository:
         raise NotImplementedError("Quitter une partie – à implémenter (Khalil Chikhaoui)")
 
     def lister_ouvertes(self, niveau: int | None = None) -> list[sqlite3.Row]:
-        """US Lister et filtrer – Rayen Guedri. Parties OUVERTE, avec les infos du créneau."""
-        raise NotImplementedError("Lister et filtrer – à implémenter (Rayen Guedri)")
+        """US Lister et filtrer – Rayen Guedri. Parties OUVERTE, avec les infos du créneau.
+
+        Si `niveau` est donné, seules les parties dont la fourchette le contient (RG5).
+        Tri par date puis heure de début du créneau.
+        """
+        requete = (
+            "SELECT p.id, p.creneau_id, p.organisateur_id, p.niveau_min, p.niveau_max, "
+            "p.places_libres, p.statut, c.terrain, c.date, c.heure_debut, c.heure_fin "
+            "FROM parties p JOIN creneaux c ON c.id = p.creneau_id "
+            "WHERE p.statut = 'OUVERTE'"
+        )
+        parametres: list = []
+        if niveau is not None:
+            requete += " AND p.niveau_min <= ? AND p.niveau_max >= ?"
+            parametres += [niveau, niveau]
+        requete += " ORDER BY c.date, c.heure_debut, p.id"
+        return self.conn.execute(requete, parametres).fetchall()

@@ -16,10 +16,13 @@ CREATE TABLE IF NOT EXISTS creneaux (
 CREATE TABLE IF NOT EXISTS reservations (
     id            INTEGER PRIMARY KEY AUTOINCREMENT,
     joueur_id     INTEGER NOT NULL,
-    creneau_id    INTEGER NOT NULL UNIQUE REFERENCES creneaux(id),
+    creneau_id    INTEGER NOT NULL REFERENCES creneaux(id),
     statut        TEXT    NOT NULL,
     date_creation TEXT    NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+CREATE UNIQUE INDEX IF NOT EXISTS idx_reservation_active
+ON reservations(creneau_id)
+WHERE statut != 'ANNULEE';
 
 -- Parties ouvertes (UC7, UC8, UC9) : voir docs/fiche-parties-ouvertes.md
 CREATE TABLE IF NOT EXISTS joueurs (

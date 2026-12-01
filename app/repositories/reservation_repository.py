@@ -15,3 +15,15 @@ class ReservationRepository:
 
     def trouver(self, reservation_id: int) -> sqlite3.Row | None:
         return self.conn.execute("SELECT * FROM reservations WHERE id = ?", (reservation_id,)).fetchone()
+
+    def annuler(self, reservation_id: int) -> bool:
+        cur = self.conn.execute(
+            """
+            UPDATE reservations
+            SET statut = 'ANNULEE'
+            WHERE id = ?
+            AND statut != 'ANNULEE'
+            """,
+            (reservation_id,),
+        )
+        return cur.rowcount == 1

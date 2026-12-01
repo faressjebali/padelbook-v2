@@ -12,7 +12,7 @@
 | UC9 – Gérer son niveau de jeu | #11 | `feature/UC9-niveau-jeu` | `JoueurService`, `JoueurRepository` | en cours |
 | UC7 – Ouvrir une partie | #12 | `feature/UC7-ouvrir-partie` | `PartieService.ouvrir_partie` | en cours |
 | Lister et filtrer les parties | #13 | `feature/parties-lister-filtrer` | `PartieService.lister_ouvertes`, `PartieRepository.lister_ouvertes` | en cours |
-| UC8 – Rejoindre une partie | #14 | `feature/UC8-rejoindre-partie` | `PartieService.rejoindre`, `PartieRepository.prendre_place_si_libre` | en cours |
+| UC8 – Rejoindre une partie | #14 | `feature/UC8-rejoindre-partie` | `PartieService.rejoindre`, `PartieRepository.prendre_place_si_libre` | unitaires : `tests/test_rejoindre_partie_unit.py` · intégration et concurrence : `tests/test_rejoindre_partie.py` |
 | Règle des 6 heures + quitter | #15 | `feature/parties-regle-6h-quitter` | `PartieService.quitter`, `decider`, `annuler_parties_sans_decision` | en cours |
 | Diagrammes + tests d'intégration | #17 | `feature/parties-conception-tests` | – | en cours |
 | Partage du paiement en 4 | #16 | – (backlog, dépend de UC4) | à venir | à venir |

@@ -55,6 +55,24 @@ Design documents (in French):
 | Suite TP1 (2TUP) – Q2 | Y diagram | [`docs/diagrammes/y-2tup.puml`](docs/diagrammes/y-2tup.puml) |
 | Suite TP1 (2TUP) – Q3 | answers | [`docs/reponses-2tup.md`](docs/reponses-2tup.md) |
 
+## Diagrams
+
+**Use cases**
+
+![Use-case diagram](docs/diagrammes/uc.png)
+
+**UC3 – Class diagram**
+
+![UC3 class diagram](docs/diagrammes/classes-uc3.png)
+
+**UC3 – Sequence diagram**
+
+![UC3 sequence diagram](docs/diagrammes/sequence-uc3.png)
+
+**2TUP – Y cycle (the two branches merge at design)**
+
+![2TUP Y diagram](docs/diagrammes/y-2tup.png)
+
 ## Stack
 
 Python 3.12 · FastAPI · SQLite · pytest · GitHub Actions (tests on every push)

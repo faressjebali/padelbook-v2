@@ -52,9 +52,17 @@ class PartieRepository:
     def prendre_place_si_libre(self, partie_id: int) -> bool:
         """US UC8 – Fares Jebali. Prend une place de façon atomique (RG7).
 
-        Retourne True si une place a été prise, False si la partie était déjà complète.
+        Retourne True si une place a été prise, False si la partie n'était plus ouverte.
+        Une seule requête : lecture, test et décrément ne peuvent pas être séparés par
+        un autre joueur. La partie passe COMPLETE quand la dernière place est prise.
         """
-        raise NotImplementedError("UC8 – à implémenter (Fares Jebali)")
+        cur = self.conn.execute(
+            "UPDATE parties SET places_libres = places_libres - 1, "
+            "statut = CASE WHEN places_libres = 1 THEN 'COMPLETE' ELSE statut END "
+            "WHERE id = ? AND statut = 'OUVERTE' AND places_libres > 0",
+            (partie_id,),
+        )
+        return cur.rowcount == 1
 
     def liberer_place(self, partie_id: int, joueur_id: int) -> bool:
         """US Quitter une partie – Khalil Chikhaoui. Retire le joueur et rend sa place."""

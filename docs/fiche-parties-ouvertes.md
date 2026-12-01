@@ -87,11 +87,13 @@ Le padel se joue toujours **à 4 (2 contre 2)**. Réserver un terrain ne suffit 
 ---
 
 ## Répartition dans l'équipe
-| User Story | Responsable | Branche |
-|---|---|---|
-| UC7 – Ouvrir une partie | Ala Bouzidi | `feature/UC7-ouvrir-partie` |
-| UC8 – Rejoindre une partie (concurrence) | Fares Jebali | `feature/UC8-rejoindre-partie` |
-| UC9 – Niveau de jeu | Idriss Rebah | `feature/UC9-niveau-jeu` |
-| Lister et filtrer les parties ouvertes | Rayen Guedri | `feature/parties-lister-filtrer` |
-| Règle des 6 heures + quitter une partie | Khalil Chikhaoui | `feature/parties-regle-6h-quitter` |
-| Diagrammes de classes/séquence + tests d'intégration | Mohamed Mehdi Frikha | `feature/parties-conception-tests` |
+| User Story | Ticket | Responsable | Branche |
+|---|---|---|---|
+| UC7 – Ouvrir une partie | #12 | Ala Bouzidi | `feature/UC7-ouvrir-partie` |
+| UC8 – Rejoindre une partie (concurrence) | #14 | Fares Jebali | `feature/UC8-rejoindre-partie` |
+| UC9 – Niveau de jeu | #11 | Idriss Rebah | `feature/UC9-niveau-jeu` |
+| Lister et filtrer les parties ouvertes | #13 | Rayen Guedri | `feature/parties-lister-filtrer` |
+| Règle des 6 heures + quitter une partie | #15 | Khalil Chikhaoui | `feature/parties-regle-6h-quitter` |
+| Diagrammes de classes/séquence + tests d'intégration | #17 | Mohamed Mehdi Frikha | `feature/parties-conception-tests` |
+
+Epic : #10 · Backlog : Partage du paiement en 4 (#16, dépend de UC4).

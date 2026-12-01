@@ -41,3 +41,13 @@ def test_reservations_simultanees_un_seul_gagnant(client, creneau_libre):
 
     assert codes.count(201) == 1
     assert codes.count(409) == 9
+
+def test_bug20_reserver_un_creneau_passe_renvoie_409(client, creer_creneau, conn):
+    """Bug #20 – reproduction : créneau daté d'hier, la réservation doit être refusée."""
+    creneau_hier = creer_creneau(dans_heures=-24)
+
+    reponse = client.post("/reservations", json={"joueur_id": 1, "creneau_id": creneau_hier})
+
+    assert reponse.status_code == 409
+    statut = conn.execute("SELECT statut FROM creneaux WHERE id = ?", (creneau_hier,)).fetchone()["statut"]
+    assert statut == "LIBRE"

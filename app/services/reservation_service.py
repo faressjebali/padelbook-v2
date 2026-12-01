@@ -1,7 +1,8 @@
 """Logique métier de l'UC3 - Réserver un créneau."""
 import sqlite3
+from datetime import datetime
 
-from app.exceptions import ConflitReservationException, CreneauIntrouvableException
+from app.exceptions import ConflitReservationException, CreneauIntrouvableException, CreneauPasseException
 from app.repositories.creneau_repository import CreneauRepository
 from app.repositories.reservation_repository import ReservationRepository
 
@@ -12,9 +13,12 @@ class ReservationService:
         self.creneaux = CreneauRepository(conn)
         self.reservations = ReservationRepository(conn)
 
-    def reserver(self, joueur_id: int, creneau_id: int) -> dict:
-        if self.creneaux.trouver(creneau_id) is None:
+    def reserver(self, joueur_id: int, creneau_id: int, maintenant: datetime | None = None) -> dict:
+        creneau = self.creneaux.trouver(creneau_id)
+        if creneau is None:
             raise CreneauIntrouvableException(creneau_id)
+        if self.est_commence(creneau, maintenant or datetime.now()):     # Bug #20
+            raise CreneauPasseException(creneau_id)
 
         try:
             self.conn.execute("BEGIN IMMEDIATE")
@@ -27,3 +31,8 @@ class ReservationService:
             raise
 
         return dict(self.reservations.trouver(reservation_id))
+
+    @staticmethod
+    def est_commence(creneau, maintenant: datetime) -> bool:
+        """Bug #20 : un créneau dont l'heure de début est atteinte ne peut plus être réservé."""
+        return maintenant >= datetime.fromisoformat(f"{creneau['date']}T{creneau['heure_debut']}")

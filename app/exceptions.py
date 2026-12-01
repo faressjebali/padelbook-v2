@@ -12,6 +12,13 @@ class ConflitReservationException(Exception):
         super().__init__(f"Le créneau {creneau_id} est déjà réservé")
         self.creneau_id = creneau_id
 
+
+class CreneauPasseException(Exception):
+    """Bug #20 : le créneau a déjà commencé, il ne peut plus être réservé."""
+    def __init__(self, creneau_id: int):
+        super().__init__(f"Le créneau {creneau_id} a déjà commencé")
+        self.creneau_id = creneau_id
+
 # --- Parties ouvertes (UC7, UC8, UC9) ---------------------------------------
 
 class JoueurIntrouvableException(Exception):

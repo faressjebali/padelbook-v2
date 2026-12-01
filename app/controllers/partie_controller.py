@@ -11,9 +11,10 @@ from pydantic import BaseModel
 
 from app.controllers.reservation_controller import get_connection
 from app.exceptions import (
-    ActionNonAutoriseeException, CreneauIntrouvableException, DejaInscritException,
-    InscriptionsFermeesException, JoueurIntrouvableException, NiveauIncompatibleException,
-    NiveauInvalideException, PartieCompleteException, PartieDejaOuverteException,
+    ActionNonAutoriseeException, ChoixInvalideException, CreneauIntrouvableException,
+    DecisionImpossibleException, DejaInscritException, InscriptionsFermeesException,
+    JoueurIntrouvableException, NiveauIncompatibleException, NiveauInvalideException,
+    NonInscritException, PartieCompleteException, PartieDejaOuverteException,
     PartieIntrouvableException, ReservationNonAutoriseeException,
 )
 from app.services.joueur_service import JoueurService
@@ -26,6 +27,7 @@ CODES_HTTP = {
     CreneauIntrouvableException: status.HTTP_404_NOT_FOUND,
     JoueurIntrouvableException: status.HTTP_404_NOT_FOUND,
     PartieIntrouvableException: status.HTTP_404_NOT_FOUND,
+    NonInscritException: status.HTTP_404_NOT_FOUND,
     ReservationNonAutoriseeException: status.HTTP_403_FORBIDDEN,
     NiveauIncompatibleException: status.HTTP_403_FORBIDDEN,
     ActionNonAutoriseeException: status.HTTP_403_FORBIDDEN,
@@ -33,7 +35,9 @@ CODES_HTTP = {
     InscriptionsFermeesException: status.HTTP_409_CONFLICT,
     DejaInscritException: status.HTTP_409_CONFLICT,
     PartieCompleteException: status.HTTP_409_CONFLICT,
+    DecisionImpossibleException: status.HTTP_409_CONFLICT,
     NiveauInvalideException: status.HTTP_422_UNPROCESSABLE_ENTITY,
+    ChoixInvalideException: status.HTTP_422_UNPROCESSABLE_ENTITY,
 }
 
 

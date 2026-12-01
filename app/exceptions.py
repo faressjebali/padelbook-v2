@@ -49,6 +49,18 @@ class InscriptionsFermeesException(Exception):
     """RG8 : moins de 6 heures avant le créneau."""
 
 
+class NonInscritException(Exception):
+    """Quitter une partie : le joueur n'est pas inscrit à cette partie."""
+
+
+class DecisionImpossibleException(Exception):
+    """RG8 : décision hors de la fenêtre H-6 / H-2, ou partie qui n'est plus OUVERTE."""
+
+
+class ChoixInvalideException(Exception):
+    """RG8 : le choix de l'organisateur n'est ni MAINTENIR ni ANNULER."""
+
+
 class NiveauIncompatibleException(Exception):
     """RG5 : le niveau du joueur n'est pas dans la fourchette de la partie."""
 

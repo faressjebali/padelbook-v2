@@ -13,7 +13,7 @@
 | UC7 – Ouvrir une partie | #12 | `feature/UC7-ouvrir-partie` | `PartieService.ouvrir_partie` | en cours |
 | Lister et filtrer les parties | #13 | `feature/parties-lister-filtrer` | `PartieService.lister_ouvertes`, `PartieRepository.lister_ouvertes` | unitaires : `tests/test_lister_parties_unit.py` · intégration : `tests/test_lister_parties.py` |
 | UC8 – Rejoindre une partie | #14 | `feature/UC8-rejoindre-partie` | `PartieService.rejoindre`, `PartieRepository.prendre_place_si_libre` | unitaires : `tests/test_rejoindre_partie_unit.py` · intégration et concurrence : `tests/test_rejoindre_partie.py` |
-| Règle des 6 heures + quitter | #15 | `feature/parties-regle-6h-quitter` | `PartieService.quitter`, `decider`, `annuler_parties_sans_decision` | en cours |
+| Règle des 6 heures + quitter | #15 | `feature/parties-regle-6h-quitter` | `PartieService.quitter`, `decider`, `annuler_parties_sans_decision`, `PartieRepository.liberer_place`, `maintenir_si_ouverte`, `annuler_si_ouverte`, `app/planificateur.py` | unitaires : `tests/test_regle_6h_quitter_unit.py` · intégration et concurrence : `tests/test_regle_6h_quitter.py` |
 | Diagrammes + tests d'intégration | #17 | `feature/parties-conception-tests` | – | en cours |
 | Partage du paiement en 4 | #16 | – (backlog, dépend de UC4) | à venir | à venir |
 | Bug : réserver un créneau déjà passé | #20 | à créer par Idriss Rebah | `ReservationService` | à venir (Sprint 2) |

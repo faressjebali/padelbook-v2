@@ -75,3 +75,20 @@ class PartieCompleteException(Exception):
 
 class ActionNonAutoriseeException(Exception):
     """Action réservée à l'organisateur, ou interdite à l'organisateur (ex. quitter sa propre partie)."""
+
+# --- Annulation de reservation (UC4) ------------------------
+
+class ReservationIntrouvableException(Exception):
+    def __init__(self, reservation_id: int):
+        super().__init__(
+            f"Reservation {reservation_id} introuvable"
+        )
+        self.reservation_id = reservation_id
+
+
+class ReservationDejaAnnuleeException(Exception):
+    def __init__(self, reservation_id: int):
+        super().__init__(
+            f"La reservation {reservation_id} est deja annulee"
+        )
+        self.reservation_id = reservation_id

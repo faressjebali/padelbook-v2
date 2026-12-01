@@ -31,3 +31,15 @@ class CreneauRepository:
             (creneau_id,),
         )
         return cur.rowcount == 1
+
+    def liberer(self, creneau_id: int) -> bool:
+        """UC4 : libérer un créneau réservé."""
+        cur = self.conn.execute(
+            """
+            UPDATE creneaux
+            SET statut = 'LIBRE'
+            WHERE id = ? AND statut = 'RESERVE'
+            """,
+            (creneau_id,),
+        )
+        return cur.rowcount == 1

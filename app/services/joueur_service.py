@@ -1,6 +1,7 @@
 """Logique métier des joueurs (UC9 – Gérer son niveau de jeu)."""
 import sqlite3
 
+from app.exceptions import JoueurIntrouvableException, NiveauInvalideException
 from app.repositories.joueur_repository import JoueurRepository
 
 NIVEAU_MIN = 1

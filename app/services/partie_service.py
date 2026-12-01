@@ -6,6 +6,12 @@ socle ; chaque User Story a sa méthode, à implémenter par son responsable.
 import sqlite3
 from datetime import datetime, timedelta
 
+from app.exceptions import (
+    ActionNonAutoriseeException, DejaInscritException, InscriptionsFermeesException,
+    JoueurIntrouvableException, NiveauIncompatibleException, NiveauInvalideException,
+    PartieCompleteException, PartieDejaOuverteException, PartieIntrouvableException,
+    ReservationNonAutoriseeException,
+)
 from app.repositories.creneau_repository import CreneauRepository
 from app.repositories.joueur_repository import JoueurRepository
 from app.repositories.partie_repository import PartieRepository

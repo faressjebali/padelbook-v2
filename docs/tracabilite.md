@@ -8,13 +8,13 @@
 | UC5 – Annuler une réservation | #4 | `feature/UC5-annuler-reservation` | à venir (It3) | à venir |
 | UC1 – S'inscrire / s'authentifier | #5 | `feature/UC1-authentification` | à venir (It3) | à venir |
 | UC6 – Gérer les terrains et créneaux | #6 | `feature/UC6-gerer-terrains` | à venir (It3) | à venir |
-| **Epic Parties ouvertes** | #10 | – | socle : `PartieRepository`, `JoueurRepository`, `PartieService`, `JoueurService`, `partie_controller` | socle : `tests/test_parties_socle.py` |
+| **Epic Parties ouvertes** | #10 | – | socle : `PartieRepository`, `JoueurRepository`, `PartieService`, `JoueurService`, `partie_controller` (voir `diagrammes/classes-parties.puml`) | socle : `tests/test_parties_socle.py` · parcours complet : `tests/test_parcours_parties.py` |
 | UC9 – Gérer son niveau de jeu | #11 | `feature/UC9-niveau-jeu` | `JoueurService`, `JoueurRepository` | unitaires : `tests/test_niveau_joueur_unit.py` · intégration : `tests/test_niveau_joueur.py` |
-| UC7 – Ouvrir une partie | #12 | `feature/UC7-ouvrir-partie` | `PartieService.ouvrir_partie` | en cours |
+| UC7 – Ouvrir une partie | #12 | `feature/UC7-ouvrir-partie` | `PartieService.ouvrir_partie`, `PartieService.verifier_niveaux`, `ReservationRepository.trouver_par_creneau` | intégration et concurrence : `tests/test_ouvrir_partie.py` |
 | Lister et filtrer les parties | #13 | `feature/parties-lister-filtrer` | `PartieService.lister_ouvertes`, `PartieRepository.lister_ouvertes` | unitaires : `tests/test_lister_parties_unit.py` · intégration : `tests/test_lister_parties.py` |
-| UC8 – Rejoindre une partie | #14 | `feature/UC8-rejoindre-partie` | `PartieService.rejoindre`, `PartieRepository.prendre_place_si_libre` | unitaires : `tests/test_rejoindre_partie_unit.py` · intégration et concurrence : `tests/test_rejoindre_partie.py` |
+| UC8 – Rejoindre une partie | #14 | `feature/UC8-rejoindre-partie` | `PartieService.rejoindre`, `PartieRepository.prendre_place_si_libre` (voir `diagrammes/sequence-uc8.puml`) | unitaires : `tests/test_rejoindre_partie_unit.py` · intégration et concurrence : `tests/test_rejoindre_partie.py` |
 | Règle des 6 heures + quitter | #15 | `feature/parties-regle-6h-quitter` | `PartieService.quitter`, `decider`, `annuler_parties_sans_decision`, `PartieRepository.liberer_place`, `maintenir_si_ouverte`, `annuler_si_ouverte`, `app/planificateur.py` | unitaires : `tests/test_regle_6h_quitter_unit.py` · intégration et concurrence : `tests/test_regle_6h_quitter.py` |
-| Diagrammes + tests d'intégration | #17 | `feature/parties-conception-tests` | – | en cours |
+| Diagrammes + tests d'intégration | #17 | `feature/parties-conception-tests` | diagrammes : `diagrammes/classes-parties.puml`, `diagrammes/sequence-uc8.puml` | intégration inter-US : `tests/test_parcours_parties.py` |
 | Partage du paiement en 4 | #16 | – (backlog, dépend de UC4) | à venir | à venir |
 | Bug : réserver un créneau déjà passé | #20 | à créer par Idriss Rebah | `ReservationService` | à venir (Sprint 2) |
 
@@ -26,3 +26,22 @@
 | A1 – créneau inexistant | `test_A1_creneau_inexistant` | `test_reserver_un_creneau_inexistant_renvoie_404` |
 | A2 – créneau déjà réservé | `test_A2_creneau_deja_reserve` | `test_reserver_un_creneau_deja_pris_renvoie_409` |
 | RG1 – risque technique (accès simultanés) | – | `test_reservations_simultanees_un_seul_gagnant` (1 succès, 9 conflits) |
+
+## Parcours des parties ouvertes : enchaînement des User Stories (#17)
+
+Les tests de chaque User Story préparent leurs données directement en base. `tests/test_parcours_parties.py` enchaîne au contraire les US **uniquement par l'API**, dans l'ordre réel d'utilisation (seul le créneau est créé en base, UC6 n'ayant pas encore de route).
+
+| Étape du parcours | User Story | Route | Vérification |
+|---|---|---|---|
+| 4 joueurs déclarent leur niveau | UC9 (#11) | `POST /joueurs` | 201 |
+| L'organisateur réserve le créneau | UC3 (#1) | `POST /reservations` | 201, `EN_ATTENTE_PAIEMENT` |
+| Il ouvre une partie niveaux 3–5 | UC7 (#12) | `POST /parties` | 201, `OUVERTE`, 3 places, organisateur inscrit |
+| La partie est proposée au niveau 4 | Lister et filtrer (#13) | `GET /parties?niveau=4` | partie présente |
+| 3 joueurs rejoignent | UC8 (#14) | `POST /parties/{id}/joueurs` | places 2 → 1 → 0 |
+| La partie est complète | UC8 étape 6 (RG4, RG7) | `GET /parties/{id}` | `COMPLETE`, 4 joueurs dans l'ordre d'arrivée |
+| Elle n'est plus proposée, un 5e est refusé | Lister (#13) + UC8-A5 | `GET /parties`, `POST /parties/{id}/joueurs` | absente de la liste, 409 |
+
+| Autre enchaînement | User Stories | Test |
+|---|---|---|
+| Refusé pour son niveau, le joueur le met à jour puis rejoint | UC9 → UC8-A3 → UC9 → UC8 | `test_changer_son_niveau_permet_de_rejoindre` |
+| Un joueur quitte une partie complète, un autre prend sa place | UC8 → quitter (#15) → liste → UC8 | `test_quitter_une_partie_complete_rouvre_une_place` |

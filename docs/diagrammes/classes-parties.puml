@@ -1,0 +1,198 @@
+@startuml classes-parties
+title PadelBook - Diagramme de classes des parties ouvertes (UC7, UC8, UC9, règle des 6 heures)
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+
+package "Contrôleur" {
+  class PartieController <<controller>> {
+    + inscrire_joueur(demande : JoueurRequest) : dict
+    + changer_niveau(joueur_id : int, demande : NiveauRequest) : dict
+    + ouvrir_partie(demande : OuvrirPartieRequest) : dict
+    + lister_parties(niveau : int [0..1]) : list
+    + voir_partie(partie_id : int) : dict
+    + rejoindre_partie(partie_id : int, demande : RejoindreRequest) : dict
+    + quitter_partie(partie_id : int, joueur_id : int) : dict
+    + decider(partie_id : int, demande : DecisionRequest) : dict
+    - executer(action) : dict
+  }
+  note right of PartieController
+    CODES_HTTP : exception métier -> 403 / 404 / 409 / 422
+  end note
+  class JoueurRequest {
+    + nom : str
+    + niveau : int
+  }
+  class NiveauRequest {
+    + niveau : int
+  }
+  class OuvrirPartieRequest {
+    + organisateur_id : int
+    + creneau_id : int
+    + niveau_min : int
+    + niveau_max : int
+  }
+  class RejoindreRequest {
+    + joueur_id : int
+  }
+  class DecisionRequest {
+    + organisateur_id : int
+    + choix : MAINTENIR | ANNULER
+  }
+}
+
+package "Service" {
+  class JoueurService {
+    + inscrire(nom : str, niveau : int) : dict
+    + changer_niveau(joueur_id : int, niveau : int) : dict
+    + {static} verifier_niveau(niveau : int)
+  }
+  class PartieService {
+    + ouvrir_partie(organisateur_id, creneau_id, niveau_min, niveau_max, maintenant) : dict
+    + rejoindre(partie_id : int, joueur_id : int, maintenant) : dict
+    + lister_ouvertes(niveau : int [0..1], maintenant) : list
+    + quitter(partie_id : int, joueur_id : int, maintenant) : dict
+    + decider(partie_id, organisateur_id, choix : str, maintenant) : dict
+    + annuler_parties_sans_decision(maintenant) : list
+    + details(partie_id : int) : dict
+    + inscriptions_fermees(creneau, maintenant) : bool
+    + {static} niveau_compatible(niveau : int, partie) : bool
+    + {static} verifier_niveaux(niveau_min : int, niveau_max : int)
+    + {static} debut_creneau(creneau) : datetime
+  }
+  class Planificateur <<module>> {
+    + annuler_parties_sans_decision(maintenant) : list
+    + boucle_annulation_auto(intervalle : float)
+    + lifespan(app)
+  }
+}
+
+package "Accès aux données" {
+  class JoueurRepository {
+    + creer(nom : str, niveau : int) : int
+    + trouver(joueur_id : int) : Joueur
+    + changer_niveau(joueur_id : int, niveau : int) : bool
+  }
+  class PartieRepository {
+    + creer(creneau_id, organisateur_id, niveau_min, niveau_max) : int
+    + trouver(partie_id : int) : Partie
+    + trouver_par_creneau(creneau_id : int) : Partie
+    + ajouter_participant(partie_id : int, joueur_id : int)
+    + est_inscrit(partie_id : int, joueur_id : int) : bool
+    + participants(partie_id : int) : list
+    + prendre_place_si_libre(partie_id : int) : bool
+    + liberer_place(partie_id : int, joueur_id : int) : bool
+    + maintenir_si_ouverte(partie_id : int) : bool
+    + annuler_si_ouverte(partie_id : int) : bool
+    + lister_ouvertes(niveau : int [0..1]) : list
+    + lister_ouvertes_avec_creneau() : list
+  }
+  class CreneauRepository {
+    + trouver(creneau_id : int) : Creneau
+  }
+  class ReservationRepository {
+    + trouver_par_creneau(creneau_id : int) : Reservation
+  }
+}
+
+package "Domaine" {
+  class Joueur <<entity>> {
+    id : int
+    nom : str
+    niveau : int {1..7}
+  }
+  class Partie <<entity>> {
+    id : int
+    niveau_min : int {1..7}
+    niveau_max : int {1..7}
+    places_libres : int {0..3}
+    statut : StatutPartie
+    date_creation : str
+  }
+  class Participation <<entity>> {
+    id : int
+    date_inscription : str
+  }
+  enum StatutPartie {
+    OUVERTE
+    COMPLETE
+    MAINTENUE
+    ANNULEE
+  }
+  class Creneau <<entity>> {
+    id : int
+    terrain : str
+    date : str
+    heure_debut : str
+    statut : LIBRE | RESERVE
+  }
+  class Reservation <<entity>> {
+    id : int
+    statut : EN_ATTENTE_PAIEMENT | ANNULEE
+  }
+}
+
+package "Exceptions métier" {
+  class "404" as E404 <<exception>> {
+    JoueurIntrouvableException
+    PartieIntrouvableException
+    CreneauIntrouvableException
+    NonInscritException
+  }
+  class "403" as E403 <<exception>> {
+    ReservationNonAutoriseeException
+    NiveauIncompatibleException
+    ActionNonAutoriseeException
+  }
+  class "409" as E409 <<exception>> {
+    PartieDejaOuverteException
+    InscriptionsFermeesException
+    DejaInscritException
+    PartieCompleteException
+    DecisionImpossibleException
+  }
+  class "422" as E422 <<exception>> {
+    NiveauInvalideException
+    ChoixInvalideException
+  }
+}
+
+' --- Contrôleur -> Service
+PartieController ..> JoueurRequest : reçoit
+PartieController ..> NiveauRequest : reçoit
+PartieController ..> OuvrirPartieRequest : reçoit
+PartieController ..> RejoindreRequest : reçoit
+PartieController ..> DecisionRequest : reçoit
+PartieController --> JoueurService : appelle (UC9)
+PartieController --> PartieService : appelle (UC7, UC8, liste, quitter, décision)
+Planificateur --> PartieService : appelle à H-2
+
+' --- Service -> Accès aux données
+JoueurService *-- JoueurRepository
+PartieService *-- PartieRepository
+PartieService *-- JoueurRepository
+PartieService *-- CreneauRepository
+PartieService *-- ReservationRepository
+PartieService ..> JoueurService : verifier_niveau
+PartieService ..> E404 : lève
+PartieService ..> E403 : lève
+PartieService ..> E409 : lève
+PartieService ..> E422 : lève
+JoueurService ..> E404 : lève
+JoueurService ..> E422 : lève
+
+' --- Accès aux données -> Domaine
+JoueurRepository ..> Joueur : gère
+PartieRepository ..> Partie : gère
+PartieRepository ..> Participation : gère
+CreneauRepository ..> Creneau : gère
+ReservationRepository ..> Reservation : gère
+
+' --- Associations du domaine (RG4 : 1 organisateur + 3 places = 4 joueurs)
+Partie "0..1" --> "1" Creneau : se joue sur
+Partie "*" --> "1" Joueur : organisateur
+Partie "1" *-- "1..4" Participation : joueurs inscrits
+Participation "*" --> "1" Joueur
+Partie ..> StatutPartie
+Reservation "0..1" --> "1" Creneau : concerne
+Reservation "*" --> "1" Joueur : réservée par
+@enduml

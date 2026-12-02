@@ -55,6 +55,9 @@ Design documents (in French):
 | Suite TP1 (2TUP) – Q1 | functional / technical requirements | [`docs/exigences.md`](docs/exigences.md) |
 | Suite TP1 (2TUP) – Q2 | Y diagram | [`docs/diagrammes/y-2tup.puml`](docs/diagrammes/y-2tup.puml) |
 | Suite TP1 (2TUP) – Q3 | answers | [`docs/reponses-2tup.md`](docs/reponses-2tup.md) |
+| Open games (#17) | UC7 / UC8 / UC9 sheet | [`docs/fiche-parties-ouvertes.md`](docs/fiche-parties-ouvertes.md) |
+| Open games (#17) | class diagram | [`docs/diagrammes/classes-parties.puml`](docs/diagrammes/classes-parties.puml) |
+| Open games (#17) | UC8 sequence diagram | [`docs/diagrammes/sequence-uc8.puml`](docs/diagrammes/sequence-uc8.puml) |
 
 ## Diagrams
 
@@ -69,6 +72,14 @@ Design documents (in French):
 **UC3 – Sequence diagram**
 
 ![UC3 sequence diagram](docs/diagrammes/sequence-uc3.png)
+
+**Open games – Class diagram (UC7, UC8, UC9, 6-hour rule)**
+
+![Open games class diagram](docs/diagrammes/classes-parties.png)
+
+**UC8 – Join an open game – Sequence diagram**
+
+![UC8 sequence diagram](docs/diagrammes/sequence-uc8.png)
 
 **2TUP – Y cycle (the two branches merge at design)**
 

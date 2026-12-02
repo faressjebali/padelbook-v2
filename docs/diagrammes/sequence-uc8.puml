@@ -1,0 +1,94 @@
+@startuml sequence-uc8
+title PadelBook - Diagramme de séquence UC8 (Rejoindre une partie ouverte)
+autonumber
+
+actor Joueur
+participant PartieController as Ctrl
+participant PartieService as Service
+participant PartieRepository as PartieRepo
+participant CreneauRepository as CreneauRepo
+participant JoueurRepository as JoueurRepo
+database "Base SQLite" as DB
+
+note over Joueur, Ctrl : Étape 1 : le joueur a choisi la partie dans GET /parties?niveau=N
+
+== Étape 2 : demande d'inscription ==
+Joueur -> Ctrl : POST /parties/{partie_id}/joueurs (joueur_id)
+Ctrl -> Service : rejoindre(partie_id, joueur_id, maintenant)
+
+== Étape 3 : la partie existe, inscriptions ouvertes (RG8) ==
+Service -> PartieRepo : trouver(partie_id)
+PartieRepo -> DB : SELECT partie
+DB --> PartieRepo : partie
+PartieRepo --> Service : partie
+break A1 - partie inexistante
+  Service --> Ctrl : PartieIntrouvableException
+  Ctrl --> Joueur : 404 Partie introuvable
+end
+
+Service -> CreneauRepo : trouver(partie.creneau_id)
+CreneauRepo -> DB : SELECT créneau
+DB --> CreneauRepo : créneau
+CreneauRepo --> Service : créneau
+Service -> Service : inscriptions_fermees(créneau, maintenant)
+break A2 - moins de 6 heures avant le créneau
+  Service --> Ctrl : InscriptionsFermeesException
+  Ctrl --> Joueur : 409 Inscriptions fermées
+end
+
+== Étape 4 : niveau compatible (RG5), pas déjà inscrit (RG6) ==
+Service -> JoueurRepo : trouver(joueur_id)
+JoueurRepo -> DB : SELECT joueur
+DB --> JoueurRepo : joueur
+JoueurRepo --> Service : joueur
+break joueur inexistant
+  Service --> Ctrl : JoueurIntrouvableException
+  Ctrl --> Joueur : 404 Joueur introuvable
+end
+
+Service -> Service : niveau_compatible(joueur.niveau, partie)
+break A3 - niveau hors de [niveau_min, niveau_max]
+  Service --> Ctrl : NiveauIncompatibleException
+  Ctrl --> Joueur : 403 Niveau incompatible
+end
+
+Service -> PartieRepo : est_inscrit(partie_id, joueur_id)
+PartieRepo -> DB : SELECT participation
+DB --> PartieRepo : ligne / aucune
+PartieRepo --> Service : true / false
+break A4 - déjà inscrit (true)
+  Service --> Ctrl : DejaInscritException
+  Ctrl --> Joueur : 409 Déjà inscrit
+end
+
+== Étapes 5 et 6 : prise de place atomique (RG7) ==
+group transaction (BEGIN IMMEDIATE)
+  Service -> PartieRepo : prendre_place_si_libre(partie_id)
+  PartieRepo -> DB : UPDATE parties SET places_libres = places_libres - 1,\nstatut = CASE WHEN places_libres = 1 THEN 'COMPLETE' ELSE statut END\nWHERE id = ? AND statut = 'OUVERTE' AND places_libres > 0
+  DB --> PartieRepo : lignes modifiées (0 ou 1)
+  PartieRepo --> Service : true / false
+
+  break A5 - plus de place, même prise au même instant (false)
+    Service -> DB : rollback
+    Service --> Ctrl : PartieCompleteException
+    Ctrl --> Joueur : 409 Partie complète
+  end
+
+  Service -> PartieRepo : ajouter_participant(partie_id, joueur_id)
+  PartieRepo -> DB : INSERT participation
+  break double demande simultanée du même joueur : UNIQUE (partie_id, joueur_id)
+    DB --> PartieRepo : IntegrityError
+    Service -> DB : rollback
+    Service --> Ctrl : DejaInscritException
+    Ctrl --> Joueur : 409 Déjà inscrit
+  end
+  Service -> DB : commit
+end
+note over Joueur, DB : Chaque bloc « break » interrompt le scénario : la réponse d'erreur est renvoyée, rien n'est modifié en base.
+
+== Étape 7 : confirmation ==
+Service -> Service : details(partie_id)
+note right of Service : partie + liste des joueurs ;\nstatut COMPLETE si c'était la 4e place
+Service --> Ctrl : partie
+Ctrl --> Joueur : 201 Inscription confirmée
+@enduml

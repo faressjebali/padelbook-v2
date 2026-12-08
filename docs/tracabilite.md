@@ -6,7 +6,7 @@
 | UC4 – Payer la réservation en ligne | #2 | `feature/UC4-paiement-en-ligne` | à venir (It2) | à venir |
 | UC2 – Consulter les disponibilités | #3 | `feature/UC2-consulter-disponibilites` | `creneau_controller`, `CreneauService.consulter_disponibilites`, `CreneauRepository.lister_libres` | unitaires : `tests/test_consulter_disponibilites_unit.py` · intégration : `tests/test_consulter_disponibilites.py` |
 | UC5 – Annuler une réservation | #4 | `feature/UC5-annuler-reservation` | à venir (It3) | à venir |
-| UC1 – S'inscrire / s'authentifier | #5 | `feature/UC1-authentification` | à venir (It3) | à venir |
+| UC1 – S'inscrire / s'authentifier | #5 | `feature/UC1-authentification` | `AuthService`, `CompteRepository`, `auth_controller` (fiche : `docs/fiche-uc1.md`) | unitaires : `tests/test_authentification_unit.py` · intégration et concurrence : `tests/test_authentification.py` |
 | UC6 – Gérer les terrains et créneaux | #6 | `feature/UC6-gerer-terrains` | à venir (It3) | à venir |
 | **Epic Parties ouvertes** | #10 | – | socle : `PartieRepository`, `JoueurRepository`, `PartieService`, `JoueurService`, `partie_controller` (voir `diagrammes/classes-parties.puml`) | socle : `tests/test_parties_socle.py` · parcours complet : `tests/test_parcours_parties.py` |
 | UC9 – Gérer son niveau de jeu | #11 | `feature/UC9-niveau-jeu` | `JoueurService`, `JoueurRepository` | unitaires : `tests/test_niveau_joueur_unit.py` · intégration : `tests/test_niveau_joueur.py` |

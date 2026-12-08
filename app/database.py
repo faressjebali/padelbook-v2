@@ -49,6 +49,22 @@ CREATE TABLE IF NOT EXISTS participations (
     date_inscription TEXT    NOT NULL DEFAULT CURRENT_TIMESTAMP,
     UNIQUE (partie_id, joueur_id)
 );
+
+-- UC1 – S'inscrire / s'authentifier : voir docs/fiche-uc1.md
+CREATE TABLE IF NOT EXISTS comptes (
+    id               INTEGER PRIMARY KEY AUTOINCREMENT,
+    joueur_id        INTEGER NOT NULL UNIQUE REFERENCES joueurs(id),
+    email            TEXT    NOT NULL UNIQUE,
+    mot_de_passe     TEXT    NOT NULL,          -- haché (RG11), jamais en clair
+    sel              TEXT    NOT NULL,
+    date_creation    TEXT    NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS sessions (
+    jeton            TEXT    PRIMARY KEY,
+    joueur_id        INTEGER NOT NULL REFERENCES joueurs(id),
+    date_creation    TEXT    NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
 """
 
 

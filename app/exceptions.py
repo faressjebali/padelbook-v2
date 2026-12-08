@@ -92,3 +92,25 @@ class ReservationDejaAnnuleeException(Exception):
             f"La reservation {reservation_id} est deja annulee"
         )
         self.reservation_id = reservation_id
+
+
+# --- UC1 – S'inscrire / s'authentifier ----------------------------------------
+
+class InscriptionInvalideException(Exception):
+    """UC1-A1 : email au mauvais format ou mot de passe trop court."""
+
+
+class EmailDejaUtiliseException(Exception):
+    """UC1-A2 / RG10 : un email ne peut être associé qu'à un seul compte."""
+
+
+class IdentifiantsIncorrectsException(Exception):
+    """UC1-A3 / RG12 : email inconnu ou mauvais mot de passe (même message dans les deux cas)."""
+    def __init__(self):
+        super().__init__("Email ou mot de passe incorrect")
+
+
+class NonAuthentifieException(Exception):
+    """UC1-A4 : jeton absent, inconnu ou révoqué."""
+    def __init__(self):
+        super().__init__("Authentification requise")

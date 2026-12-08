@@ -134,3 +134,30 @@ class PaiementRefuseException(Exception):
 class PaiementIndisponibleException(Exception):
     """UC4-A2 : le système de paiement ne répond pas ; la réservation reste EN_ATTENTE_PAIEMENT."""
 
+
+# --- #16 – Partage du paiement en 4 --------------------------------------------
+
+class PartieNonPayableException(Exception):
+    """#16 : la partie n'est ni COMPLETE ni MAINTENUE, ou sa réservation n'est plus en attente de paiement."""
+
+
+class PartDejaPayeeException(Exception):
+    """#16 : le joueur a déjà payé sa part, ou un paiement de sa part est en cours (double clic)."""
+
+
+class PartRefuseeException(Exception):
+    """#16 : le système de paiement a refusé la part ; le joueur peut réessayer avec un autre moyen."""
+    def __init__(self, partie_id: int, joueur_id: int, motif: str | None):
+        super().__init__(f"Paiement de la part du joueur {joueur_id} refusé (partie {partie_id})"
+                         + (f" : {motif}" if motif else ""))
+        self.partie_id = partie_id
+        self.joueur_id = joueur_id
+        self.motif = motif
+
+
+class CompositionFigeeException(Exception):
+    """#16 : une part a été payée, plus personne ne peut quitter la partie (pas de remboursement, RG3)."""
+
+
+class ReservationDejaPayeeException(Exception):
+    """#16 : la réservation est déjà payée en entier (UC4) ou en cours de paiement : pas de partie ouverte dessus."""

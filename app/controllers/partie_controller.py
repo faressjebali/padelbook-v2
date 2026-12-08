@@ -11,7 +11,8 @@ from pydantic import BaseModel
 
 from app.controllers.reservation_controller import get_connection
 from app.exceptions import (
-    ActionNonAutoriseeException, ChoixInvalideException, CreneauIntrouvableException,
+    ActionNonAutoriseeException, ChoixInvalideException, CompositionFigeeException,
+    CreneauIntrouvableException, ReservationDejaPayeeException,
     DecisionImpossibleException, DejaInscritException, InscriptionsFermeesException,
     JoueurIntrouvableException, NiveauIncompatibleException, NiveauInvalideException,
     NonInscritException, PartieCompleteException, PartieDejaOuverteException,
@@ -36,6 +37,8 @@ CODES_HTTP = {
     DejaInscritException: status.HTTP_409_CONFLICT,
     PartieCompleteException: status.HTTP_409_CONFLICT,
     DecisionImpossibleException: status.HTTP_409_CONFLICT,
+    CompositionFigeeException: status.HTTP_409_CONFLICT,
+    ReservationDejaPayeeException: status.HTTP_409_CONFLICT,
     NiveauInvalideException: status.HTTP_422_UNPROCESSABLE_ENTITY,
     ChoixInvalideException: status.HTTP_422_UNPROCESSABLE_ENTITY,
 }

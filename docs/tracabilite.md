@@ -15,7 +15,7 @@
 | UC8 – Rejoindre une partie | #14 | `feature/UC8-rejoindre-partie` | `PartieService.rejoindre`, `PartieRepository.prendre_place_si_libre` (voir `diagrammes/sequence-uc8.puml`) | unitaires : `tests/test_rejoindre_partie_unit.py` · intégration et concurrence : `tests/test_rejoindre_partie.py` |
 | Règle des 6 heures + quitter | #15 | `feature/parties-regle-6h-quitter` | `PartieService.quitter`, `decider`, `annuler_parties_sans_decision`, `PartieRepository.liberer_place`, `maintenir_si_ouverte`, `annuler_si_ouverte`, `app/planificateur.py` | unitaires : `tests/test_regle_6h_quitter_unit.py` · intégration et concurrence : `tests/test_regle_6h_quitter.py` |
 | Diagrammes + tests d'intégration | #17 | `feature/parties-conception-tests` | diagrammes : `diagrammes/classes-parties.puml`, `diagrammes/sequence-uc8.puml` | intégration inter-US : `tests/test_parcours_parties.py` |
-| Partage du paiement en 4 | #16 | – (backlog, dépend de UC4) | à venir | à venir |
+| Partage du paiement en 4 | #16 | `feature/partage-paiement-4` | `PartagePaiementService`, `repartir`, `PartPaiementRepository`, routes `POST`/`GET /parties/{id}/paiement` (`paiement_controller`) ; garde-fous dans `PaiementService` (UC4), `PartieService.ouvrir_partie` (UC7) et `quitter`, `PartieRepository.paiement_commence` (fiche : `docs/fiche-parties-ouvertes.md`) | unitaires : `tests/test_partage_paiement_unit.py` · intégration et concurrence : `tests/test_partage_paiement.py` |
 | Bug : réserver un créneau déjà passé | #20 | à créer par Idriss Rebah | `ReservationService` | à venir (Sprint 2) |
 
 ## Lien entre les tests de l'UC3 et la fiche UC

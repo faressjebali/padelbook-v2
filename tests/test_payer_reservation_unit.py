@@ -26,6 +26,8 @@ def service():
     service.reservations = MagicMock()
     service.creneaux = MagicMock()
     service.paiements = MagicMock()
+    service.parties = MagicMock()
+    service.parties.trouver_par_creneau.return_value = None     # #16 : pas de partie sur ce créneau
     service.reservations.trouver.return_value = {"id": 7, "joueur_id": JOUEUR, "creneau_id": 3,
                                                  "statut": "EN_ATTENTE_PAIEMENT"}
     service.reservations.changer_statut_si.return_value = True

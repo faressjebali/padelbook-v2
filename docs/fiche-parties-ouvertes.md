@@ -21,7 +21,7 @@ Le padel se joue toujours **à 4 (2 contre 2)**. Réserver un terrain ne suffit 
   - **annuler** la partie → statut `ANNULEE`, le créneau redevient `LIBRE`.
 
   Sans décision **2 heures avant** le créneau, la partie est annulée automatiquement.
-- **RG9** : le partage du prix en 4 dépend du paiement en ligne (UC4) : il sera traité dans un sprint ultérieur.
+- **RG9** : une fois la partie complète, chaque joueur paie sa part du prix (1/4) : voir « Partage du paiement en 4 (#16) » plus bas.
 
 ---
 
@@ -84,6 +84,39 @@ Le padel se joue toujours **à 4 (2 contre 2)**. Réserver un terrain ne suffit 
 **Alternatif**
 - **A1 (étape 2)** : niveau hors de 1–7 → refus (422).
 
+## Partage du paiement en 4 (#16)
+| Rubrique | Contenu |
+|---|---|
+| **Acteur principal** | Joueur d'une partie (organisateur compris) |
+| **Acteur secondaire** | Système de paiement (externe, le même que l'UC4) |
+| **Objectif** | Payer seulement sa part du créneau (prix / 4) au lieu que l'organisateur paie tout. |
+| **Préconditions** | La partie est `COMPLETE`, ou `MAINTENUE` (RG8) ; la réservation de l'organisateur est `EN_ATTENTE_PAIEMENT`. |
+| **Postconditions (succès)** | La part du joueur est `ACCEPTE` ; quand les 4 places sont payées, la réservation passe `CONFIRMEE` (comme après l'UC4). |
+
+**Scénario nominal**
+1. Le joueur consulte ce qu'il doit (`GET /parties/{id}/paiement`) : part de chacun, parts payées, reste à payer.
+2. Le joueur paie sa part (`POST /parties/{id}/paiement`, avec un jeton de paiement).
+3. Le système vérifie qu'il est inscrit, que la partie est `COMPLETE` ou `MAINTENUE` et que la réservation attend son paiement.
+4. Le système enregistre la part `EN_COURS` : un seul paiement par joueur à la fois (pas de double débit).
+5. Le système demande au système de paiement de débiter la part, hors transaction.
+6. Le système de paiement accepte : la part passe `ACCEPTE`.
+7. Si c'était la dernière part, la réservation de l'organisateur passe `CONFIRMEE`.
+
+**Alternatifs**
+- **A1 (étape 3)** : partie inexistante ou joueur non inscrit → 404.
+- **A2 (étape 3)** : partie encore `OUVERTE` (ou `ANNULEE`), ou réservation plus en attente de paiement → 409.
+- **A3 (étape 4)** : part déjà payée, ou paiement déjà en cours (double clic) → 409, aucun débit.
+- **A4 (étape 6)** : le système de paiement refuse → 402, refus tracé. Contrairement à l'UC4, **rien n'est annulé** : la carte d'un joueur ne doit pas annuler la partie des trois autres ; il réessaie avec un autre moyen.
+- **A5 (étape 5)** : le système de paiement ne répond pas → 503, la tentative est effacée, le joueur peut réessayer.
+
+**Règles**
+- **RG9 – montant des parts** : chaque joueur paie le quart du prix arrondi au centime inférieur ; l'organisateur paie le reste (centimes d'arrondi et, si la partie est `MAINTENUE`, les places restées vides). La somme des parts est toujours exactement le prix du créneau.
+- **RG14 – on paie une partie qui ne peut plus être annulée** : les parts se paient seulement une fois la partie `COMPLETE` ou `MAINTENUE` (pas de remboursement, RG3).
+- **RG15 – composition figée** : dès qu'une part est payée ou en cours de paiement, plus personne ne peut quitter la partie (409), sinon elle redeviendrait `OUVERTE` et pourrait être annulée à H-2 alors que des joueurs ont payé.
+- **RG16 – un seul mode de paiement par réservation** : une réservation avec une partie (non annulée) ne peut pas être payée en entier par l'UC4 (409) ; à l'inverse, on ne peut pas ouvrir une partie sur une réservation déjà payée ou en cours de paiement (409). Ces deux vérifications sont faites dans la transaction, pour qu'un paiement UC4 et une ouverture simultanés ne passent pas tous les deux.
+
+**Conception** : `PartagePaiementService` (`app/services/partage_paiement_service.py`) reprend le déroulement en 3 temps de l'UC4 et la même `PasserellePaiement` ; table `parts_paiement` avec un index unique sur les parts `EN_COURS`/`ACCEPTE` d'un joueur (`PartPaiementRepository`).
+
 ---
 
 ## Répartition dans l'équipe
@@ -95,5 +128,6 @@ Le padel se joue toujours **à 4 (2 contre 2)**. Réserver un terrain ne suffit 
 | Lister et filtrer les parties ouvertes | #13 | Rayen Guedri | `feature/parties-lister-filtrer` |
 | Règle des 6 heures + quitter une partie | #15 | Khalil Chikhaoui | `feature/parties-regle-6h-quitter` |
 | Diagrammes de classes/séquence + tests d'intégration | #17 | Mohamed Mehdi Frikha | `feature/parties-conception-tests` |
+| Partage du paiement en 4 | #16 | Mohamed Mehdi Frikha | `feature/partage-paiement-4` |
 
-Epic : #10 · Backlog : Partage du paiement en 4 (#16, dépend de UC4).
+Epic : #10.

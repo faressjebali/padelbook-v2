@@ -7,7 +7,8 @@ import sqlite3
 from datetime import datetime, timedelta
 
 from app.exceptions import (
-    ActionNonAutoriseeException, ChoixInvalideException, DecisionImpossibleException,
+    ActionNonAutoriseeException, ChoixInvalideException, CompositionFigeeException,
+    DecisionImpossibleException, ReservationDejaPayeeException,
     DejaInscritException, InscriptionsFermeesException, JoueurIntrouvableException,
     NiveauIncompatibleException, NiveauInvalideException, NonInscritException,
     PartieCompleteException, PartieDejaOuverteException, PartieIntrouvableException,
@@ -80,6 +81,12 @@ class PartieService:
 
         try:
             self.conn.execute("BEGIN IMMEDIATE")
+            # #16 : relu dans la transaction, pour ne pas croiser un paiement UC4 qui démarre.
+            reservation = self.reservations.trouver_par_creneau(creneau_id)
+            if reservation is not None and reservation["statut"] != "EN_ATTENTE_PAIEMENT":   # 409
+                raise ReservationDejaPayeeException(
+                    f"La réservation du créneau {creneau_id} est déjà payée (ou en cours de paiement) : "
+                    "impossible d'y ouvrir une partie, les places seraient payées deux fois")
             partie_id = self.parties.creer(creneau_id, organisateur_id, niveau_min, niveau_max)
             self.parties.ajouter_participant(partie_id, organisateur_id)     # l'organisateur = 1er joueur
             self.conn.commit()
@@ -164,6 +171,9 @@ class PartieService:
 
         try:
             self.conn.execute("BEGIN IMMEDIATE")
+            if self.parties.paiement_commence(partie_id):                       # 409 (#16)
+                raise CompositionFigeeException(
+                    "Le paiement des parts a commencé : plus personne ne peut quitter la partie")
             if not self.parties.liberer_place(partie_id, joueur_id):
                 # Le joueur a quitté entre-temps (double clic) : rien n'est modifié.
                 raise NonInscritException(

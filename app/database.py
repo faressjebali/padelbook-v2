@@ -81,6 +81,23 @@ CREATE TABLE IF NOT EXISTS paiements (
 CREATE UNIQUE INDEX IF NOT EXISTS idx_paiement_accepte
 ON paiements(reservation_id)
 WHERE statut = 'ACCEPTE';
+
+-- #16 – Partage du paiement en 4 : voir docs/fiche-parties-ouvertes.md
+-- Une ligne par tentative de paiement d'une part, acceptée, refusée ou en cours.
+CREATE TABLE IF NOT EXISTS parts_paiement (
+    id               INTEGER PRIMARY KEY AUTOINCREMENT,
+    partie_id        INTEGER NOT NULL REFERENCES parties(id),
+    joueur_id        INTEGER NOT NULL REFERENCES joueurs(id),
+    montant          REAL    NOT NULL CHECK (montant >= 0),
+    statut           TEXT    NOT NULL CHECK (statut IN ('EN_COURS', 'ACCEPTE', 'REFUSE')),
+    transaction_id   TEXT,                      -- identifiant renvoyé par le système de paiement
+    motif            TEXT,                      -- raison du refus
+    date_paiement    TEXT    NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+-- Une seule part payée (ou en cours de paiement) par joueur et par partie : pas de double débit.
+CREATE UNIQUE INDEX IF NOT EXISTS idx_part_active
+ON parts_paiement(partie_id, joueur_id)
+WHERE statut IN ('EN_COURS', 'ACCEPTE');
 """
 
 

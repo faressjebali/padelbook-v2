@@ -161,3 +161,33 @@ class CompositionFigeeException(Exception):
 
 class ReservationDejaPayeeException(Exception):
     """#16 : la réservation est déjà payée en entier (UC4) ou en cours de paiement : pas de partie ouverte dessus."""
+
+# --- UC6 : Gestion des terrains et des créneaux ----------------
+
+class TerrainIntrouvableException(Exception):
+    """UC6 : le terrain demandé n'existe pas."""
+
+    def __init__(self, terrain_id: int):
+        super().__init__(f"Terrain {terrain_id} introuvable")
+        self.terrain_id = terrain_id
+
+
+class TerrainDejaExistantException(Exception):
+    """UC6 : un terrain porte déjà ce nom."""
+
+
+class TerrainInvalideException(Exception):
+    """UC6 : le nom du terrain est invalide."""
+
+# --- UC6 : Gestion des créneaux --------------------------------
+
+class CreneauInvalideException(Exception):
+    """UC6 : les informations du créneau sont invalides."""
+
+
+class CreneauReserveException(Exception):
+    """UC6 : un créneau réservé ne peut pas être modifié ou supprimé."""
+
+
+class CreneauNonSupprimableException(Exception):
+    """UC6 : le créneau possède un historique ou une référence existante."""

@@ -3,7 +3,7 @@
 | UC | Ticket | Branche | Classes | Tests |
 |---|---|---|---|---|
 | UC3 – Réserver un créneau | #1 | `feature/UC3-reserver-creneau` | `ReservationController`, `ReservationService`, `CreneauRepository`, `ReservationRepository` (voir `diagrammes/classes-uc3.puml`) | unitaires : `tests/test_reservation_service_unit.py` · intégration : `tests/test_reserver_creneau.py` |
-| UC4 – Payer la réservation en ligne | #2 | `feature/UC4-paiement-en-ligne` | à venir (It2) | à venir |
+| UC4 – Payer la réservation en ligne | #2 | `feature/UC4-paiement-en-ligne` | `paiement_controller`, `PaiementService`, `PasserellePaiement` / `PasserelleSimulee`, `PaiementRepository`, `ReservationRepository.changer_statut_si` (fiche : `docs/fiche-uc4.md`) | unitaires : `tests/test_payer_reservation_unit.py` · intégration et concurrence : `tests/test_payer_reservation.py` |
 | UC2 – Consulter les disponibilités | #3 | `feature/UC2-consulter-disponibilites` | `creneau_controller`, `CreneauService.consulter_disponibilites`, `CreneauRepository.lister_libres` | unitaires : `tests/test_consulter_disponibilites_unit.py` · intégration : `tests/test_consulter_disponibilites.py` |
 | UC5 – Annuler une réservation | #4 | `feature/UC5-annuler-reservation` | à venir (It3) | à venir |
 | UC1 – S'inscrire / s'authentifier | #5 | `feature/UC1-authentification` | `AuthService`, `CompteRepository`, `auth_controller` (fiche : `docs/fiche-uc1.md`) | unitaires : `tests/test_authentification_unit.py` · intégration et concurrence : `tests/test_authentification.py` |

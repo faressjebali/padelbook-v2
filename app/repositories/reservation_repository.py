@@ -42,3 +42,16 @@ class ReservationRepository:
             """,
             (creneau_id,),
         ).fetchone()
+
+    def changer_statut_si(self, reservation_id: int, ancien: str, nouveau: str) -> bool:
+        """UC4 : passe la réservation de `ancien` à `nouveau` en une seule requête.
+
+        Retourne False si le statut n'était plus `ancien` (par exemple deux paiements
+        lancés en même temps : un seul passe).
+        """
+        cur = self.conn.execute(
+            "UPDATE reservations SET statut = ? WHERE id = ? AND statut = ?",
+            (nouveau, reservation_id, ancien),
+        )
+        return cur.rowcount == 1
+

@@ -65,6 +65,22 @@ CREATE TABLE IF NOT EXISTS sessions (
     joueur_id        INTEGER NOT NULL REFERENCES joueurs(id),
     date_creation    TEXT    NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+
+-- UC4 – Payer la réservation en ligne : voir docs/fiche-uc4.md
+-- Une ligne par tentative de paiement, acceptée ou refusée (trace pour l'audit).
+CREATE TABLE IF NOT EXISTS paiements (
+    id               INTEGER PRIMARY KEY AUTOINCREMENT,
+    reservation_id   INTEGER NOT NULL REFERENCES reservations(id),
+    montant          REAL    NOT NULL CHECK (montant >= 0),
+    statut           TEXT    NOT NULL CHECK (statut IN ('ACCEPTE', 'REFUSE')),
+    transaction_id   TEXT,                      -- identifiant renvoyé par le système de paiement
+    motif            TEXT,                      -- raison du refus
+    date_paiement    TEXT    NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+-- RG2 : une réservation ne peut être payée (acceptée) qu'une seule fois.
+CREATE UNIQUE INDEX IF NOT EXISTS idx_paiement_accepte
+ON paiements(reservation_id)
+WHERE statut = 'ACCEPTE';
 """
 
 

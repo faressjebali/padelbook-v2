@@ -114,3 +114,23 @@ class NonAuthentifieException(Exception):
     """UC1-A4 : jeton absent, inconnu ou révoqué."""
     def __init__(self):
         super().__init__("Authentification requise")
+
+
+# --- UC4 – Payer la réservation en ligne ---------------------------------------
+
+class ReservationNonPayableException(Exception):
+    """UC4 : la réservation n'est pas EN_ATTENTE_PAIEMENT (déjà payée, annulée ou paiement en cours)."""
+
+
+class PaiementRefuseException(Exception):
+    """UC4-A1 : le système de paiement a refusé ; la réservation est annulée et le créneau libéré."""
+    def __init__(self, reservation_id: int, motif: str | None):
+        super().__init__(f"Paiement refusé pour la réservation {reservation_id}"
+                         + (f" : {motif}" if motif else ""))
+        self.reservation_id = reservation_id
+        self.motif = motif
+
+
+class PaiementIndisponibleException(Exception):
+    """UC4-A2 : le système de paiement ne répond pas ; la réservation reste EN_ATTENTE_PAIEMENT."""
+

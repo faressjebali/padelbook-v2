@@ -14,6 +14,7 @@ from app.exceptions import (
 )
 from app.repositories.creneau_repository import CreneauRepository
 from app.repositories.paiement_repository import PaiementRepository
+from app.repositories.partie_repository import PartieRepository
 from app.repositories.reservation_repository import ReservationRepository
 from app.services.passerelle_paiement import PasserellePaiement, SystemePaiementIndisponible
 
@@ -28,6 +29,7 @@ class PaiementService:
         self.reservations = ReservationRepository(conn)
         self.creneaux = CreneauRepository(conn)
         self.paiements = PaiementRepository(conn)
+        self.parties = PartieRepository(conn)
 
     def payer(self, reservation_id: int, joueur_id: int, jeton_paiement: str) -> dict:
         """404 réservation inconnue · 403 pas le propriétaire · 409 pas EN_ATTENTE_PAIEMENT
@@ -41,8 +43,10 @@ class PaiementService:
         montant = self.creneaux.trouver(reservation["creneau_id"])["prix"]
 
         # 1. Verrou : un seul paiement à la fois pour cette réservation.
-        self._transaction(lambda: self._exiger(
-            self.reservations.changer_statut_si(reservation_id, EN_ATTENTE, EN_COURS), reservation_id))
+        def verrouiller():
+            self._refuser_si_partie(reservation["creneau_id"])
+            self._exiger(self.reservations.changer_statut_si(reservation_id, EN_ATTENTE, EN_COURS), reservation_id)
+        self._transaction(verrouiller)
 
         # 2. Appel externe, hors transaction.
         try:
@@ -88,6 +92,14 @@ class PaiementService:
             if self.conn.in_transaction:
                 self.conn.rollback()
             raise
+
+    def _refuser_si_partie(self, creneau_id: int) -> None:
+        """#16 : sur une partie ouverte, chaque joueur paie sa part ; l'organisateur ne paie pas tout."""
+        partie = self.parties.trouver_par_creneau(creneau_id)
+        if partie is not None and partie["statut"] != "ANNULEE":
+            raise ReservationNonPayableException(                                 # 409
+                f"Une partie est ouverte sur ce créneau : chaque joueur paie sa part "
+                f"(POST /parties/{partie['id']}/paiement)")
 
     @staticmethod
     def _exiger(ok: bool, reservation_id: int) -> None:

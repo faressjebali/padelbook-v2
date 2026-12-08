@@ -47,6 +47,14 @@ class PartieRepository:
     def changer_statut(self, partie_id: int, statut: str) -> None:
         self.conn.execute("UPDATE parties SET statut = ? WHERE id = ?", (statut, partie_id))
 
+    def paiement_commence(self, partie_id: int) -> bool:
+        """#16 : au moins une part de la partie est payée ou en cours de paiement."""
+        row = self.conn.execute(
+            "SELECT 1 FROM parts_paiement WHERE partie_id = ? AND statut IN ('EN_COURS', 'ACCEPTE') LIMIT 1",
+            (partie_id,),
+        ).fetchone()
+        return row is not None
+
     # --- User Stories ---------------------------------------------------------
 
     def prendre_place_si_libre(self, partie_id: int) -> bool:

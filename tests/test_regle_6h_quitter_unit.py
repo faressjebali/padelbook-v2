@@ -31,6 +31,7 @@ def service():
     service.parties.participants.return_value = []
     service.parties.est_inscrit.return_value = True
     service.parties.liberer_place.return_value = True
+    service.parties.paiement_commence.return_value = False      # #16 : aucune part payée
     service.parties.maintenir_si_ouverte.return_value = True
     service.parties.annuler_si_ouverte.return_value = True
     service.creneaux.trouver.return_value = CRENEAU

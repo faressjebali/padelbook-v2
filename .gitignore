@@ -4,3 +4,10 @@ __pycache__/
 *.db
 # Énoncés de la prof (gardés en local)
 enonces/
+
+# Fichiers de compilation LaTeX
+docs/rapport/*.aux
+docs/rapport/*.log
+docs/rapport/*.out
+docs/rapport/*.toc
+docs/rapport/rapport-tp2.pdf

@@ -1,0 +1,770 @@
+\documentclass[11pt,a4paper]{article}
+
+%==================== PACKAGES ====================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage[a4paper,left=2.2cm,right=2.2cm,top=2.3cm,bottom=2.3cm]{geometry}
+\usepackage{graphicx}
+\graphicspath{{figures/}}
+\usepackage[table]{xcolor}
+\usepackage{booktabs,array,longtable,tabularx}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage[most]{tcolorbox}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{needspace}
+\usepackage{etoolbox}
+\usepackage{xurl}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage[hidelinks]{hyperref}
+
+%==================== COULEURS ====================
+\definecolor{bleu}{RGB}{0,74,140}
+\definecolor{bleuclair}{RGB}{60,120,190}
+\definecolor{fondcode}{RGB}{245,248,252}
+\definecolor{entete}{RGB}{225,235,247}
+\hypersetup{colorlinks=true,linkcolor=bleu,urlcolor=bleu}
+
+%==================== MISE EN PAGE ====================
+\titleformat{\section}{\color{bleu}\LARGE\bfseries}{\thesection}{0.6em}{}[{\color{bleu}\titlerule[0.8pt]}]
+\titleformat{\subsection}{\color{bleuclair}\large\bfseries}{\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{14pt}{8pt}
+\titlespacing*{\subsection}{0pt}{10pt}{4pt}
+
+\captionsetup{labelfont={bf,color=bleu},labelsep=period,font=small}
+\captionsetup[table]{name=Table}
+\renewcommand{\lstlistingname}{Code}
+\setlist{itemsep=1pt,topsep=3pt}
+\setlist[itemize]{label={\color{bleu}\textbullet},leftmargin=*}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlength{\emergencystretch}{3em}
+\renewcommand{\arraystretch}{1.25}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\color{bleu}\small INSAT -- RT4}
+\fancyhead[R]{\color{bleu}\small Processus unifiés et approches agiles -- TP n°2}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.6pt}
+\renewcommand{\headrule}{{\color{bleu}\hrule width\headwidth height\headrulewidth}}
+\setlength{\headheight}{14pt}
+\pretocmd{\section}{\needspace{10\baselineskip}}{}{}
+\pretocmd{\subsection}{\needspace{6\baselineskip}}{}{}
+
+\lstdefinestyle{codeJSON}{
+  basicstyle=\ttfamily\footnotesize, backgroundcolor=\color{fondcode},
+  frame=single, rulecolor=\color{bleu}, columns=fullflexible, keepspaces=true,
+  breaklines=true, xleftmargin=0.5em, framexleftmargin=0.5em,
+  literate={é}{{\'e}}1 {è}{{\`e}}1 {à}{{\`a}}1
+}
+\lstset{style=codeJSON}
+
+\newtcolorbox{resultat}{colback=bleu!4,colframe=bleu,boxrule=0.8pt,arc=2mm}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\us}[2]{\par\needspace{4\baselineskip}\textbf{\color{bleu}#1}\quad #2\par}
+\newcommand{\tete}{\rowcolor{entete}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+%=================================================================
+\begin{document}
+
+%==================== PAGE DE GARDE ====================
+\begin{titlepage}
+\begin{center}
+\noindent
+\begin{minipage}[c]{0.2\textwidth}
+  \includegraphics[width=\textwidth]{logo.jpg}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.2\textwidth}
+  \raggedleft\includegraphics[width=0.85\textwidth]{logo_carthage.jpg}
+\end{minipage}
+
+\vspace{1cm}
+{\small Année universitaire : 2026/2027}
+
+\vspace{2.5cm}
+{\color{bleu}\rule{\textwidth}{1pt}}\\[0.8cm]
+{\color{bleu}\fontsize{26}{32}\selectfont\bfseries Rapport de\\[0.2cm] Processus unifiés et\\[0.2cm] approches agiles}\\[0.8cm]
+{\color{bleu}\rule{\textwidth}{1pt}}
+
+\vspace{1.5cm}
+{\LARGE\bfseries TP n°2}\\[0.3cm]
+{\large Pilotage du projet PadelBook avec Scrum et Jira}
+
+\vspace{2.2cm}
+\begin{tabular}{l@{\hspace{2.5cm}}l}
+\underline{Filière :} \textbf{RT 4} & \underline{Groupe :} \textbf{1}
+\end{tabular}
+
+\vspace{1.2cm}
+\underline{Réalisé par :}\\[0.3cm]
+\begin{tabular}{c@{\hspace{1.5cm}}c}
+\textbf{Jebali Fares} & \textbf{Rebah Idriss}\\[0.15cm]
+\textbf{Bouzidi Ala} & \textbf{Guedri Rayen}\\[0.15cm]
+\textbf{Chikhaoui Khalil} & \textbf{Frikha Mohamed Mehdi}
+\end{tabular}
+
+\vspace{1.2cm}
+{\small Responsable Cours/TD/TP : Hajer Taktak}
+\end{center}
+\end{titlepage}
+
+\pagenumbering{roman}
+\tableofcontents
+\clearpage
+\pagenumbering{arabic}
+
+%=================================================================
+\section*{Introduction}
+\addcontentsline{toc}{section}{Introduction}
+
+PadelBook est une API de réservation de terrains de padel. Une équipe de 6 étudiants l'a menée en Scrum du 1\textsuperscript{er} au 9 décembre 2026, en 3 sprints. Les 3 sprints ont livré 73 Story Points sur 73 prévus, dont ce rapport. Le projet Jira \textbf{PadelBook} (clé PB) et le dépôt GitHub \code{faressjebali/padelbook-v2} décrivent le même travail, ticket par ticket.
+
+Le TP1 a posé la vision, les cas d'utilisation UC1 à UC6 et l'architecture en couches (Processus Unifié et 2TUP). Le TP2 ajoute une fonctionnalité originale, les \textbf{Parties ouvertes} (UC7 à UC9), et pilote toute la réalisation avec Scrum et Jira.
+
+\begin{resultat}
+\textbf{Liens du projet}
+\small\begin{itemize}[itemsep=0pt]
+  \item Dépôt GitHub : \url{https://github.com/faressjebali/padelbook-v2}
+  \item Projet Jira : \url{https://fjbeli39.atlassian.net/jira/software/projects/PB/boards/3}
+\end{itemize}
+\end{resultat}
+
+%=================================================================
+\section{Organisation de l'équipe Scrum}
+
+L'équipe compte 6 membres : un Product Owner, un Scrum Master et 4 Developers. Avec une équipe aussi petite, le Product Owner et le Scrum Master développent aussi des User Stories.
+
+{\small
+\begin{longtable}{L{2.1cm}L{1.6cm}L{2.7cm}L{3.1cm}L{3.6cm}c}
+\caption{Membres, rôles et responsabilités}\label{tab:equipe}\\
+\toprule
+\tete \textbf{Membre} & \textbf{Rôle Scrum} & \textbf{Compte GitHub} & \textbf{Responsabilités} & \textbf{Tickets réalisés} & \textbf{Pts}\\
+\midrule
+\endfirsthead
+\toprule
+\tete \textbf{Membre} & \textbf{Rôle Scrum} & \textbf{Compte GitHub} & \textbf{Responsabilités} & \textbf{Tickets réalisés} & \textbf{Pts}\\
+\midrule
+\endhead
+Idriss Rebah & Product Owner & idrissrb & Porte le Product Goal, ordonne le Product Backlog, valide les critères d'acceptation en revue de sprint & UC9 niveau de jeu (PB-11), bug date passée (PB-10), UC1 authentification (PB-8) & 10\\
+Fares Jebali & Scrum Master & faressjebali & Anime les événements Scrum, administre Jira, le dépôt et la CI, fusionne les Pull Requests & UC3 réserver (PB-4), architecture et CI (PB-18), socle des parties (PB-19), configuration Jira (PB-20), UC8 rejoindre (PB-14), rapport (PB-21) & 31\\
+Ala Bouzidi & Developer & Ala-Bouzidi & Développe et teste ses User Stories & UC5 annuler (PB-7), UC7 ouvrir une partie (PB-12), UC6 terrains et créneaux (PB-9) & 13\\
+Rayen Guedri & Developer & RayenGuedrii & Développe et teste ses User Stories & UC2 disponibilités (PB-5), lister les parties (PB-13) & 6\\
+Khalil Chikhaoui & Developer & khalilchikhaoui00 & Développe et teste ses User Stories & Règle des 6 heures (PB-15), UC4 paiement (PB-6) & 16\\
+Mohamed Mehdi Frikha & Developer & exotic-zenith & Conception UML et tests d'intégration & Diagrammes et tests des parties (PB-17), partage du paiement (PB-16) & 10\\
+\bottomrule
+\end{longtable}
+}
+
+Chaque membre a un compte Jira et un compte GitHub. Il déplace lui-même ses tickets sur le tableau et ouvre une Pull Request depuis sa propre branche. Les 6 apparaissent comme contributeurs du dépôt.
+
+%=================================================================
+\section{Préparation et pilotage du projet}
+
+\subsection{Product Goal}
+
+\begin{resultat}
+\centering\textbf{Permettre à un joueur de padel de réserver, payer et compléter une partie à 4 en ligne, sans double réservation.}
+\end{resultat}
+
+Aujourd'hui les joueurs réservent par téléphone. Cela crée des doubles réservations et des créneaux perdus. Le padel se joue à 4 : trouver 3 partenaires de son niveau est le second problème que le produit résout.
+
+\subsection{Besoins et fonctionnalités principales}
+
+Trois acteurs utilisent le système : le joueur, le gérant du club et le système de paiement externe.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{lL{6.3cm}L{3.2cm}L{3.6cm}}
+\toprule
+\tete \textbf{UC} & \textbf{Fonctionnalité} & \textbf{Acteur} & \textbf{Epic Jira}\\
+\midrule
+UC1 & S'inscrire et s'authentifier & Joueur & PB-1 Réservation de créneaux\\
+UC2 & Consulter les disponibilités d'un jour & Joueur & PB-1\\
+UC3 & Réserver un créneau & Joueur & PB-1\\
+UC4 & Payer la réservation en ligne & Joueur, système de paiement & PB-1\\
+UC5 & Annuler une réservation & Joueur & PB-1\\
+UC6 & Gérer les terrains et les créneaux & Gérant & PB-1\\
+UC7 & Ouvrir une partie aux joueurs de son niveau & Joueur & PB-2 Parties ouvertes\\
+UC8 & Rejoindre une partie ouverte & Joueur & PB-2\\
+UC9 & Gérer son niveau de jeu (1 à 7) & Joueur & PB-2\\
+\bottomrule
+\end{tabular}
+\caption{Cas d'utilisation et Epics}
+\end{table}
+
+Les \textbf{Parties ouvertes} sont la fonctionnalité originale. Un joueur qui a réservé un terrain ouvre les 3 autres places. Les inscriptions ferment 6 heures avant le créneau. L'organisateur choisit alors de maintenir ou d'annuler la partie. Sans décision 2 heures avant, elle est annulée automatiquement.
+
+\subsection{Product Backlog priorisé}
+
+Le Product Owner a ordonné le backlog selon trois critères : la valeur métier, le risque technique et l'impact sur l'architecture. Les deux stories à risque de concurrence (UC3 et UC8) passent en premier. UC4 a la même note qu'UC8 dans la vision, mais passe après pour trois raisons :
+\begin{itemize}
+  \item les Parties ouvertes sont la fonctionnalité attendue pour valider ce TP, donc la plus urgente pour le Product Owner ;
+  \item le risque d'UC4 (système de paiement externe) est maîtrisé d'emblée par un bouchon de test, alors que celui d'UC8 (plusieurs joueurs pour la dernière place) ne se lève qu'en codant ;
+  \item le partage du paiement a besoin d'une partie complète (UC8) avant d'utiliser le paiement (UC4).
+\end{itemize}
+UC1 et UC6 ont la plus faible valeur pour le joueur et passent en dernier.
+
+{\small
+\begin{longtable}{lllL{6.2cm}lcl}
+\caption{Product Backlog ordonné}\label{tab:backlog}\\
+\toprule
+\tete \textbf{Priorité} & \textbf{Ticket} & \textbf{Type} & \textbf{Titre} & \textbf{Epic} & \textbf{Pts} & \textbf{Sprint}\\
+\midrule
+\endfirsthead
+\toprule
+\tete \textbf{Priorité} & \textbf{Ticket} & \textbf{Type} & \textbf{Titre} & \textbf{Epic} & \textbf{Pts} & \textbf{Sprint}\\
+\midrule
+\endhead
+Highest & PB-4 & Story & UC3 -- Réserver un créneau & PB-1 & 8 & TP1\\
+Highest & PB-14 & Story & UC8 -- Rejoindre une partie ouverte & PB-2 & 8 & Sprint 1\\
+High & PB-18 & Tâche & Architecture en couches et intégration continue & PB-3 & 5 & TP1\\
+High & PB-19 & Tâche & Socle commun des parties ouvertes & PB-3 & 3 & Sprint 1\\
+High & PB-11 & Story & UC9 -- Gérer son niveau de jeu & PB-2 & 3 & Sprint 1\\
+High & PB-12 & Story & UC7 -- Ouvrir une partie & PB-2 & 5 & Sprint 1\\
+High & PB-15 & Story & Règle des 6 heures et quitter une partie & PB-2 & 8 & Sprint 1\\
+High & PB-10 & Bug & Un joueur peut réserver un créneau déjà passé & PB-1 & 2 & Sprint 1\\
+High & PB-6 & Story & UC4 -- Payer la réservation en ligne & PB-1 & 8 & Sprint 2\\
+Medium & PB-5 & Story & UC2 -- Consulter les disponibilités & PB-1 & 3 & Sprint 1\\
+Medium & PB-7 & Story & UC5 -- Annuler une réservation & PB-1 & 3 & Sprint 1\\
+Medium & PB-13 & Story & Lister et filtrer les parties ouvertes & PB-2 & 3 & Sprint 1\\
+Medium & PB-17 & Tâche & Diagrammes et tests d'intégration des parties & PB-2 & 5 & Sprint 1\\
+Medium & PB-20 & Tâche & Configurer le projet Jira Scrum & PB-3 & 2 & Sprint 1\\
+Medium & PB-21 & Tâche & Rédiger le rapport Scrum du TP2 & PB-3 & 5 & Sprint 3\\
+Low & PB-16 & Story & Partage du paiement en 4 & PB-2 & 5 & Sprint 2\\
+Low & PB-8 & Story & UC1 -- S'inscrire / s'authentifier & PB-1 & 5 & Sprint 3\\
+Low & PB-9 & Story & UC6 -- Gérer les terrains et créneaux & PB-1 & 5 & Sprint 3\\
+\bottomrule
+\end{longtable}
+}
+
+PB-4 et PB-18 ont été réalisés au TP1. Ils figurent dans Jira pour que le backlog couvre tout le produit.
+
+\subsection{Architecture du système}
+
+PadelBook est une API REST en Python 3.12 avec FastAPI, une base SQLite et une intégration continue GitHub Actions. Une requête descend de couche en couche. Les règles métier et les transactions vivent dans les services, ce qui les rend testables sans HTTP.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{architecture.png}
+\caption{Architecture de PadelBook : 4 couches et 2 composants annexes}
+\end{figure}
+
+\subsection{Conception générale}
+
+La conception est en UML (PlantUML), dans \code{docs/diagrammes/} : diagramme des cas d'utilisation, diagrammes de classes de l'UC3 et des parties ouvertes, diagrammes de séquence de l'UC3 et de l'UC8, diagramme en Y du 2TUP. Le modèle de données compte 10 tables SQLite, dont \code{creneaux}, \code{reservations}, \code{joueurs}, \code{parties} et \code{participations}.
+
+Une partie passe par 4 statuts : OUVERTE, COMPLETE, MAINTENUE et ANNULEE. Le code applique 16 règles métier (RG1 à RG16). Chaque UC est relié à sa branche, ses classes et ses tests dans \code{docs/tracabilite.md}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{uc.png}
+\caption{Diagramme des cas d'utilisation : UC7 étend UC3 (ouvrir une partie après avoir réservé)}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{classes-parties.png}
+\caption{Diagramme de classes des parties ouvertes (UC7, UC8, UC9 et règle des 6 heures)}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.78\textwidth]{sequence-uc8.png}
+\caption{Diagramme de séquence de l'UC8 : la place est prise par un \code{UPDATE} atomique dans une transaction}
+\end{figure}
+
+\subsection{Exigences fonctionnelles et non fonctionnelles}
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{lL{5.4cm}Y}
+\toprule
+\tete \textbf{Type} & \textbf{Exigence} & \textbf{Comment elle est satisfaite}\\
+\midrule
+Fonctionnelle & Un créneau ne peut être réservé qu'une fois (RG1) & \code{UPDATE ... WHERE statut = 'LIBRE'} atomique, test de 10 réservations simultanées\\
+Fonctionnelle & La dernière place d'une partie ne va qu'à un joueur & Décrément atomique des places, test de 5 joueurs simultanés : 1 succès, 4 refus\\
+Fonctionnelle & Une réservation n'est confirmée qu'après paiement & Statut EN\_ATTENTE\_PAIEMENT puis CONFIRMEE\\
+Fonctionnelle & Inscriptions fermées 6 h avant le créneau & Contrôle dans le service des parties, tests avant et après H-6\\
+Performance & Accès concurrents sans double réservation & Transactions \code{BEGIN IMMEDIATE} sur SQLite\\
+Sécurité & Mots de passe protégés & Hachage PBKDF2-SHA256, 200\,000 itérations, sel par compte\\
+Sécurité & Pas d'injection SQL & Requêtes paramétrées partout\\
+Sécurité & Fonctions du gérant réservées au gérant & Jeton d'authentification, refus 403 pour un joueur\\
+Intégration & Paiement par un système externe & Passerelle isolée, simulée par un bouchon dans les tests\\
+Qualité & Aucune régression fusionnée & 265 tests pytest exécutés par GitHub Actions à chaque push\\
+\bottomrule
+\end{tabularx}
+\caption{Exigences et leur mise en œuvre}
+\end{table}
+
+%=================================================================
+\section{Planification et organisation des Sprints}
+
+\subsection{Nombre, durée et objectifs des Sprints}
+
+Le projet compte \textbf{3 sprints de 3 jours}, du 1\textsuperscript{er} au 9 décembre 2026. Le TP1 (architecture et UC3) joue le rôle de Sprint 0. Des sprints courts donnent une revue tous les 3 jours, avant la date de rendu fixe du 9 décembre.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{L{3.6cm}L{2.2cm}Yc}
+\toprule
+\tete \textbf{Sprint} & \textbf{Dates} & \textbf{Sprint Goal} & \textbf{Points engagés}\\
+\midrule
+Sprint 1 -- Partenaires & 1\textsuperscript{er} au 3 déc. & Un joueur trouve 3 partenaires de son niveau & 45\\
+Sprint 2 -- Paiement & 4 au 6 déc. & Un joueur paie sa réservation en ligne, ou sa part d'une partie & 13\\
+Sprint 3 -- Comptes et rendu & 7 au 9 déc. & Joueurs et gérant ont un compte, le club gère ses terrains, le projet est prêt à être rendu & 15\\
+\bottomrule
+\end{tabularx}
+\caption{Sprints et Sprint Goals}
+\end{table}
+
+\subsection{Epics, User Stories et tâches}
+
+Le backlog compte 3 Epics. Chaque Epic se décompose en User Stories (fonctionnalités visibles par un utilisateur) et en tâches (travail technique ou d'organisation).
+\begin{itemize}
+  \item \textbf{PB-1 Réservation de créneaux} : 6 stories (UC1 à UC6) et 1 bug (PB-10).
+  \item \textbf{PB-2 Parties ouvertes} : 6 stories (UC7, UC8, UC9, liste des parties, règle des 6 heures, partage du paiement) et 1 tâche (PB-17, diagrammes et tests).
+  \item \textbf{PB-3 Socle technique et qualité} : 4 tâches (architecture et CI, socle commun, configuration Jira, rapport).
+\end{itemize}
+
+Une story se réalise en tâches techniques, une par couche, sur sa propre branche Git. Exemple pour UC8 (PB-14) :
+\begin{enumerate}
+  \item Repository : réserver une place par un \code{UPDATE} atomique.
+  \item Service : contrôler la partie, le délai de 6 h, le niveau et l'inscription en double.
+  \item Contrôleur : route \code{POST /parties/\{id\}/joueurs} et codes HTTP.
+  \item Tests unitaires (6) et d'intégration (7), dont 5 joueurs pour la dernière place.
+\end{enumerate}
+
+Le socle commun (PB-19) a été livré en premier. Il fixe les tables, les fixtures de test et un emplacement par story dans chaque fichier. Les 6 membres ont ainsi pu travailler en parallèle sans conflits de fusion.
+
+\subsection{Estimation en Story Points}
+
+L'équipe estime en Story Points sur l'échelle de Fibonacci (1, 2, 3, 5, 8). Le point mesure l'effort, la complexité et le risque, pas des heures. Une story à 8 points porte un risque de concurrence ou un système externe (UC3, UC8, UC4) ou plusieurs règles métier (règle des 6 heures). Une story à 3 points est une lecture ou une règle simple (UC2, UC5, UC9).
+
+\subsection{Sprint Backlogs}
+
+{\small
+\begin{longtable}{lL{1.2cm}L{6.4cm}L{3.6cm}c}
+\caption{Sprint Backlogs}\label{tab:sprintbacklogs}\\
+\toprule
+\tete \textbf{Sprint} & \textbf{Ticket} & \textbf{Élément} & \textbf{Responsable} & \textbf{Pts}\\
+\midrule
+\endfirsthead
+\toprule
+\tete \textbf{Sprint} & \textbf{Ticket} & \textbf{Élément} & \textbf{Responsable} & \textbf{Pts}\\
+\midrule
+\endhead
+Sprint 1 & PB-19 & Socle commun des parties ouvertes & Fares Jebali & 3\\
+Sprint 1 & PB-20 & Configurer le projet Jira Scrum & Fares Jebali & 2\\
+Sprint 1 & PB-11 & UC9 -- Gérer son niveau de jeu & Idriss Rebah & 3\\
+Sprint 1 & PB-12 & UC7 -- Ouvrir une partie & Ala Bouzidi & 5\\
+Sprint 1 & PB-14 & UC8 -- Rejoindre une partie ouverte & Fares Jebali & 8\\
+Sprint 1 & PB-13 & Lister et filtrer les parties ouvertes & Rayen Guedri & 3\\
+Sprint 1 & PB-15 & Règle des 6 heures et quitter une partie & Khalil Chikhaoui & 8\\
+Sprint 1 & PB-17 & Diagrammes et tests d'intégration des parties & Mohamed Mehdi Frikha & 5\\
+Sprint 1 & PB-10 & Bug : réserver un créneau déjà passé & Idriss Rebah & 2\\
+Sprint 1 & PB-5 & UC2 -- Consulter les disponibilités & Rayen Guedri & 3\\
+Sprint 1 & PB-7 & UC5 -- Annuler une réservation & Ala Bouzidi & 3\\
+\midrule
+Sprint 2 & PB-6 & UC4 -- Payer la réservation en ligne & Khalil Chikhaoui & 8\\
+Sprint 2 & PB-16 & Partage du paiement en 4 & Mohamed Mehdi Frikha & 5\\
+\midrule
+Sprint 3 & PB-8 & UC1 -- S'inscrire / s'authentifier & Idriss Rebah & 5\\
+Sprint 3 & PB-9 & UC6 -- Gérer les terrains et créneaux & Ala Bouzidi & 5\\
+Sprint 3 & PB-21 & Rédiger le rapport Scrum du TP2 & Fares Jebali & 5\\
+\bottomrule
+\end{longtable}
+}
+
+Le Sprint 1 était prévu à 24 points, avec les 8 tickets des parties ouvertes. L'équipe les a terminés avant la fin du sprint. Le Product Owner a alors tiré du backlog le bug PB-10, UC2 et UC5, et le sprint a fini à 45 points.
+
+\subsection{User Stories et critères d'acceptation}
+
+Chaque story suit le format « En tant que \dots, je souhaite \dots, afin de \dots ». Ses critères d'acceptation sont dans la description du ticket Jira. Chaque critère est vérifié par au moins un test automatisé.
+
+\us{PB-4 -- UC3 Réserver un créneau (8 pts).}{En tant que joueur, je souhaite réserver un créneau libre afin de jouer sans passer par le téléphone.}
+\begin{itemize}
+  \item Un créneau libre est réservé (201), au statut EN\_ATTENTE\_PAIEMENT.
+  \item Créneau déjà pris : 409. Créneau inexistant : 404.
+  \item 10 joueurs simultanés sur le même créneau : 1 succès, 9 conflits.
+\end{itemize}
+
+\us{PB-5 -- UC2 Consulter les disponibilités (3 pts).}{En tant que joueur, je souhaite voir les créneaux libres d'un jour afin de choisir quand jouer.}
+\begin{itemize}
+  \item Seuls les créneaux LIBRE de la date demandée sont listés, avec terrain, heures et prix.
+  \item Une date sans créneau renvoie une liste vide.
+\end{itemize}
+
+\us{PB-6 -- UC4 Payer la réservation en ligne (8 pts).}{En tant que joueur, je souhaite payer ma réservation en ligne afin qu'elle soit confirmée.}
+\begin{itemize}
+  \item Paiement accepté : réservation CONFIRMEE.
+  \item Paiement refusé : réservation annulée, créneau LIBRE.
+  \item Le système de paiement externe est simulé par un bouchon dans les tests.
+\end{itemize}
+
+\us{PB-7 -- UC5 Annuler une réservation (3 pts).}{En tant que joueur, je souhaite annuler ma réservation afin de libérer le créneau si je ne peux pas venir.}
+\begin{itemize}
+  \item La réservation passe ANNULEE et le créneau redevient LIBRE, sans remboursement.
+  \item Seul le joueur de la réservation peut l'annuler.
+\end{itemize}
+
+\us{PB-8 -- UC1 S'inscrire / s'authentifier (5 pts).}{En tant que joueur, je souhaite créer un compte et me connecter afin que mes réservations soient à mon nom.}
+\begin{itemize}
+  \item Inscription avec e-mail et mot de passe, mot de passe haché.
+  \item Bons identifiants : un jeton est renvoyé. Mauvais identifiants : 401.
+\end{itemize}
+
+\us{PB-9 -- UC6 Gérer les terrains et créneaux (5 pts).}{En tant que gérant, je souhaite créer et modifier les terrains et créneaux afin de proposer des horaires aux joueurs.}
+\begin{itemize}
+  \item Le gérant crée un terrain et des créneaux avec un prix.
+  \item Un créneau déjà réservé ne peut pas être supprimé.
+  \item Un joueur n'a pas accès à ces fonctions (403).
+\end{itemize}
+
+\us{PB-11 -- UC9 Gérer son niveau de jeu (3 pts).}{En tant que joueur, je souhaite déclarer mon niveau de jeu (1 à 7) afin de trouver des partenaires de mon niveau.}
+\begin{itemize}
+  \item Joueur créé avec un niveau entre 1 et 7 (201). Niveau hors 1--7 : 422.
+  \item Changement de niveau d'un joueur existant (200). Joueur inexistant : 404.
+\end{itemize}
+
+\us{PB-12 -- UC7 Ouvrir une partie (5 pts).}{En tant que joueur qui a réservé un terrain, je souhaite ouvrir les 3 autres places de mon créneau afin de trouver des partenaires pour jouer à 4.}
+\begin{itemize}
+  \item Partie OUVERTE avec 3 places libres, l'organisateur est le premier joueur (201).
+  \item Créneau non réservé par ce joueur : 403. Partie déjà ouverte sur ce créneau : 409.
+  \item Niveaux invalides : 422. Moins de 6 h avant le créneau : 409.
+\end{itemize}
+
+\us{PB-13 -- Lister et filtrer les parties ouvertes (3 pts).}{En tant que joueur, je souhaite voir les parties ouvertes compatibles avec mon niveau afin de choisir celle que je veux rejoindre.}
+\begin{itemize}
+  \item Seules les parties OUVERTE à plus de 6 h du créneau sont listées, triées par date.
+  \item Avec \code{?niveau=4}, seules les parties dont la fourchette contient 4.
+  \item Terrain, date, heure, places libres et fourchette de niveau sont affichés.
+\end{itemize}
+
+\us{PB-14 -- UC8 Rejoindre une partie ouverte (8 pts).}{En tant que joueur, je souhaite rejoindre une partie ouverte afin de jouer sans avoir à réserver moi-même un terrain.}
+\begin{itemize}
+  \item Joueur de niveau compatible inscrit (201), une place de moins. À la 4\textsuperscript{e} place, la partie passe COMPLETE.
+  \item Partie inexistante : 404. Moins de 6 h avant : 409.
+  \item Niveau incompatible : 403. Déjà inscrit ou partie complète : 409.
+  \item 5 joueurs pour la dernière place en même temps : 1 succès, 4 conflits.
+\end{itemize}
+
+\us{PB-15 -- Règle des 6 heures et quitter une partie (8 pts).}{En tant qu'organisateur, je souhaite décider 6 heures avant le créneau de maintenir ou d'annuler une partie incomplète afin de ne pas perdre le terrain. En tant que joueur inscrit, je souhaite quitter une partie afin de libérer ma place.}
+\begin{itemize}
+  \item Quitter plus de 6 h avant libère la place : une partie COMPLETE redevient OUVERTE.
+  \item L'organisateur ne peut pas quitter sa partie (403). Après H-6 : 409.
+  \item Après H-6 : MAINTENIR donne MAINTENUE, ANNULER donne ANNULEE et libère le créneau. Seul l'organisateur décide (403).
+  \item Sans décision à H-2 : annulation automatique.
+\end{itemize}
+
+\us{PB-16 -- Partage du paiement en 4 (5 pts).}{En tant que joueur d'une partie, je souhaite payer seulement ma part (prix / 4) afin de partager équitablement le coût du terrain.}
+\begin{itemize}
+  \item Chaque joueur paie prix / 4.
+  \item La partie n'est confirmée que quand les 4 parts sont payées.
+\end{itemize}
+
+\us{PB-10 -- Bug : un joueur peut réserver un créneau déjà passé (2 pts).}{Constat : \code{POST /reservations} acceptait un créneau déjà commencé (201). Attendu et corrigé : refus 409.}
+
+\subsection{Prototypes et maquettes}
+
+PadelBook est une API REST : son prototype est le contrat de ses routes. FastAPI génère une page interactive sur \code{/docs}, où le Product Owner essaie chaque route en revue de sprint. Les échanges ci-dessous ont été exécutés sur l'application. Ils suivent le parcours d'une partie ouverte, de la consultation à la partie complète.
+
+\textbf{1. Consulter les créneaux libres d'un jour (UC2)} -- \code{GET /creneaux?date=2026-12-12} renvoie 200 :
+\begin{lstlisting}
+[{"id": 1, "terrain": "Terrain 1", "date": "2026-12-12",
+  "heure_debut": "18:00", "heure_fin": "19:30", "prix": 40.0}]
+\end{lstlisting}
+
+\textbf{2. Réserver le créneau (UC3)} -- \code{POST /reservations} avec \path|{"joueur_id": 1, "creneau_id": 1}| renvoie 201 :
+\begin{lstlisting}
+{"id": 1, "joueur_id": 1, "creneau_id": 1, "statut": "EN_ATTENTE_PAIEMENT"}
+\end{lstlisting}
+
+\textbf{3. Ouvrir une partie pour les niveaux 3 à 5 (UC7)} -- \code{POST /parties} avec \path|{"organisateur_id": 1, "creneau_id": 1, "niveau_min": 3, "niveau_max": 5}| renvoie 201 :
+\begin{lstlisting}
+{"id": 1, "creneau_id": 1, "organisateur_id": 1, "niveau_min": 3, "niveau_max": 5,
+ "places_libres": 3, "statut": "OUVERTE",
+ "joueurs": [{"id": 1, "nom": "Sami", "niveau": 4}]}
+\end{lstlisting}
+
+\textbf{4. Chercher une partie à son niveau} -- \code{GET /parties?niveau=4} renvoie 200 :
+\begin{lstlisting}
+[{"id": 1, "terrain": "Terrain 1", "date": "2026-12-12", "heure_debut": "18:00",
+  "niveau_min": 3, "niveau_max": 5, "places_libres": 3, "statut": "OUVERTE"}]
+\end{lstlisting}
+
+\textbf{5. Prendre la dernière place (UC8)} -- \code{POST /parties/1/joueurs} pour le 4\textsuperscript{e} joueur renvoie 201 :
+\begin{lstlisting}
+{"id": 1, "places_libres": 0, "statut": "COMPLETE",
+ "joueurs": [{"nom": "Sami", "niveau": 4}, {"nom": "Lina", "niveau": 4},
+             {"nom": "Omar", "niveau": 5}, {"nom": "Yasmine", "niveau": 3}]}
+\end{lstlisting}
+
+\textbf{6. Un 5\textsuperscript{e} joueur arrive trop tard} -- la même requête renvoie 409 :
+\begin{lstlisting}
+{"detail": "La partie 1 est complète"}
+\end{lstlisting}
+
+\textbf{Maquette d'interface.} Les mêmes échanges, vus par un joueur sur une future application mobile : à gauche, il cherche une partie à son niveau (routes UC8 et liste) ; à droite, la partie est complète et il paie sa part (partage du paiement).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{maquette.png}
+\caption{Maquette des écrans Parties ouvertes}
+\end{figure}
+
+\subsection{Definition of Done}
+
+Une User Story est terminée quand les 8 conditions suivantes sont toutes vraies. Le Scrum Master les vérifie avant de fusionner la Pull Request.
+
+\begin{resultat}
+\begin{enumerate}
+  \item Le code est écrit sur une branche \code{feature/...} à son nom, en respectant les couches contrôleur, service, repository.
+  \item Chaque critère d'acceptation est couvert par au moins un test automatisé (unitaire ou d'intégration).
+  \item Tous les tests passent en local, et la CI GitHub Actions est verte sur la Pull Request.
+  \item Les commits référencent l'issue GitHub (\code{refs \#n}) et sont signés par le compte GitHub du membre.
+  \item La Pull Request est relue puis fusionnée dans \code{main}, qui reste toujours vert.
+  \item La documentation est à jour : traçabilité UC, tests et diagrammes si la conception change.
+  \item Le Product Owner a vérifié les critères d'acceptation en revue de sprint.
+  \item Le ticket Jira est en Terminé et l'issue GitHub correspondante est fermée.
+\end{enumerate}
+\end{resultat}
+
+%=================================================================
+\section{Événements Scrum, suivi et évaluation}
+
+\subsection{Déroulement des événements Scrum}
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{L{2.8cm}L{2.6cm}Y}
+\toprule
+\tete \textbf{Événement} & \textbf{Quand} & \textbf{Ce qui s'est passé}\\
+\midrule
+Sprint Planning 1 & 1\textsuperscript{er} déc. & Le Product Owner présente le Product Goal. L'équipe choisit les parties ouvertes comme Sprint Goal, estime les stories et chacun prend une story.\\
+Affinage du backlog & 2 déc. & Le Sprint 1 étant terminé en avance, les sprints 2 et 3 sont replanifiés : paiement au Sprint 2, comptes, terrains et rapport au Sprint 3.\\
+Daily Scrum & au fil de l'eau, à la place d'un Daily & Pas de réunion quotidienne. Chaque membre envoie un message dans le groupe de l'équipe dès qu'il termine une tâche ou rencontre un problème, et met à jour son ticket sur le tableau. Cette synchronisation asynchrone remplace le Daily Scrum pour une équipe qui ne se voit pas chaque jour.\\
+Sprint Review & fin de chaque sprint & Démonstration des routes sur la page \code{/docs} de l'API. Le Product Owner vérifie les critères d'acceptation et accepte la story.\\
+Rétrospective & fin de chaque sprint & L'équipe garde ce qui marche et choisit une amélioration pour le sprint suivant (section~\ref{sec:retro}).\\
+\bottomrule
+\end{tabularx}
+\caption{Événements Scrum}
+\end{table}
+
+\subsection{Suivi des User Stories et des tâches}
+
+Le tableau Jira a 3 colonnes : \textbf{À faire}, \textbf{En cours}, \textbf{Terminé}. Le développeur passe son ticket En cours quand il crée sa branche. Le ticket passe Terminé quand sa Pull Request est fusionnée, selon la Definition of Done. Jira garde l'historique de chaque changement, ce qui permet de dater le travail.
+
+\subsection{Burndown Chart et Sprint Reports}
+
+Jira génère pour chaque sprint un Burndown Chart, un Sprint Report et un Velocity Chart (captures en annexe). Le graphique ci-dessous reprend le même historique sur tout le projet : il montre les points restants à la fin de chaque jour.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.93\textwidth, height=7cm,
+  xmin=0, xmax=9, ymin=0, ymax=90,
+  xtick={0,...,9},
+  xticklabels={départ,1 déc.,2 déc.,3 déc.,4 déc.,5 déc.,6 déc.,7 déc.,8 déc.,9 déc.},
+  xticklabel style={font=\small},
+  ylabel={Story Points restants}, ylabel style={font=\small},
+  ymajorgrids, grid style={gray!25},
+  axis lines*=left,
+  legend style={font=\small, draw=none, at={(0.5,-0.16)}, anchor=north, legend columns=2, /tikz/every even column/.append style={column sep=1cm}},
+  clip=false]
+  \fill[bleu!6] (axis cs:0,0) rectangle (axis cs:3,90);
+  \fill[bleu!12] (axis cs:6,0) rectangle (axis cs:9,90);
+  \node[font=\footnotesize\bfseries, text=bleu, align=center] at (axis cs:1.5,82) {Sprint 1\\Partenaires};
+  \node[font=\footnotesize\bfseries, text=bleu, align=center] at (axis cs:4.5,82) {Sprint 2\\Paiement};
+  \node[font=\footnotesize\bfseries, text=bleu, align=center] at (axis cs:7.5,82) {Sprint 3\\Comptes et rendu};
+  \addplot[gray, dashed, thick] coordinates {(0,73) (9,0)};
+  \addlegendentry{rythme régulier}
+  \addplot[bleu, very thick, mark=*, mark options={fill=bleu}, nodes near coords, point meta=explicit symbolic,
+           every node near coord/.style={font=\small\bfseries, anchor=south west}]
+    coordinates {(0,73)[73] (1,33)[33] (2,28)[28] (3,28)[] (4,28)[] (5,28)[] (6,28)[] (7,28)[] (8,10)[10] (9,5)[5]};
+  \addlegendentry{points restants}
+  \node[font=\small, text=gray!80!black] at (axis cs:4.6,15) {5 jours sans ticket terminé};
+\end{axis}
+\end{tikzpicture}
+\caption{68 points sur 73 livrés au 9 décembre, aucun du 3 au 7 (historique des tickets Jira PB, date de passage en Terminé)}
+\end{figure}
+
+Le Sprint 1 a fait tomber le reste à 28 points dès le 2 décembre. Du 3 au 7, le travail des sprints 2 et 3 était en cours mais rien n'a été fusionné. Les 5 points restants le 9 décembre sont ce rapport.
+
+\subsection{Travail prévu et travail réalisé}
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{L{3.6cm}cccY}
+\toprule
+\tete \textbf{Sprint} & \textbf{Prévus au départ} & \textbf{Engagés} & \textbf{Réalisés} & \textbf{Fin du dernier ticket}\\
+\midrule
+Sprint 1 -- Partenaires & 24 & 45 & 45 & 2 déc. (sprint fini le 3)\\
+Sprint 2 -- Paiement & 13 & 13 & 13 & 8 déc. (sprint fini le 6)\\
+Sprint 3 -- Comptes et rendu & 15 & 15 & 15 & 10 déc. (rapport, à la clôture)\\
+\bottomrule
+\end{tabularx}
+\caption{Story Points prévus, engagés et réalisés}
+\end{table}
+
+Le Sprint 1 a dépassé sa prévision : l'équipe avait sous-estimé sa vélocité, et le Product Owner a ajouté 21 points en cours de sprint. Les sprints 2 et 3 ont livré tout leur contenu, mais le paiement a été fusionné le 8 décembre, deux jours après la fin prévue du Sprint 2. Dans Jira, les sprints 1 et 2 ont été clôturés le 8 décembre : la cérémonie de clôture avait été oubliée dans l'outil.
+
+%=================================================================
+\section{Mise en œuvre dans Jira}
+
+Le projet Jira \textbf{PadelBook} (clé PB) est un espace Scrum géré par l'équipe, sur \path|fjbeli39.atlassian.net|. Il contient 21 tickets : 3 Epics, 12 Stories, 5 Tâches et 1 Bug. Les captures correspondantes sont en annexe.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{L{5cm}Y}
+\toprule
+\tete \textbf{Demande de l'énoncé} & \textbf{Réalisation dans Jira}\\
+\midrule
+Créer et configurer le projet Scrum & Espace Scrum PadelBook, tableau À faire / En cours / Terminé, 6 membres invités (tâche PB-20)\\
+Remplir et organiser le Product Backlog & 21 tickets importés puis classés par priorité ; libellés \code{uc}, \code{original}, \code{risque-technique}, \code{technique}, \code{scrum}, \code{bug}\\
+Créer Epics, Stories, Tasks et Bugs & 3 Epics (PB-1 à PB-3), 12 Stories, 5 Tâches, 1 Bug (PB-10) -- figure~\ref{fig:a5}\\
+Décomposer les Epics & Chaque Story et Tâche a son Epic comme parent\\
+Estimer en Story Points & Champ « Story point estimate » rempli sur les 18 Stories, Tâches et Bug : 86 points au total\\
+Définir les priorités & Highest (UC3, UC8), High, Medium, Low (UC1, UC6, partage du paiement)\\
+Assigner les tickets & Chaque ticket a un responsable, le même que sur GitHub -- figure~\ref{fig:a4}\\
+Créer les Sprint Backlogs, objectifs et dates & 3 sprints avec Sprint Goal et dates (section 3) -- figure~\ref{fig:a2}\\
+Planifier et lancer les sprints & Sprint 1 lancé le 1\textsuperscript{er} décembre ; sprints 2 et 3 lancés dans l'outil le 8 décembre seulement (section 4.4)\\
+Mettre à jour le tableau & Chaque membre déplace ses tickets ; l'historique Jira date chaque passage -- figure~\ref{fig:a1}\\
+Roadmap & Vue Chronologie : les 3 Epics avec leurs dates de début et de fin -- figure~\ref{fig:a3}\\
+Rapports & Burndown Chart, Velocity Chart et Sprint Report de chaque sprint -- figures~\ref{fig:a6} à~\ref{fig:a10}\\
+\bottomrule
+\end{tabularx}
+\caption{Demandes de l'énoncé et réalisation dans Jira}
+\end{table}
+
+\subsection{Cohérence entre Jira et GitHub}
+
+Jira suit le travail, GitHub contient le code. Les deux décrivent les mêmes éléments avec les mêmes responsables. Chaque ticket Jira porte un lien vers son issue et sa Pull Request GitHub.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{L{3.2cm}L{5cm}Y}
+\toprule
+\tete \textbf{Élément} & \textbf{Jira} & \textbf{GitHub}\\
+\midrule
+Une User Story & Ticket PB-n avec Epic, points et sprint & Issue \#n avec la même description et le même assigné\\
+Le travail sur la story & Ticket En cours & Branche \code{feature/...} et commits \code{refs \#n}\\
+La story terminée & Ticket Terminé & Pull Request fusionnée, issue fermée\\
+Un Epic & PB-1, PB-2, PB-3 & Issue Epic (\#10 pour les parties ouvertes)\\
+Une phase du projet & Sprint & Tag Git (\code{v0.0-inception} à \code{v0.3-construction})\\
+\bottomrule
+\end{tabularx}
+\caption{Correspondance entre Jira et GitHub}
+\end{table}
+
+Une vérification automatique compare les deux outils par l'API Jira et la CLI GitHub : statut, responsable et lien de chaque ticket. Au 10 décembre, elle ne trouve aucun écart. Les seuls éléments propres à un outil sont normaux : les tâches du TP1 (\#7, \#8) sur GitHub, et les Epics et tâches d'organisation dans Jira.
+
+Le dépôt compte 13 Pull Requests du TP2 (\#18 à \#31), toutes fusionnées, et 265 tests automatisés. Les 6 membres en sont contributeurs.
+
+%=================================================================
+\clearpage
+\section{Journal du projet}
+
+Le journal retrace le chemin réel de l'équipe, du plus ancien au plus récent. Chaque date vient de l'historique des tickets Jira ou des Pull Requests GitHub (heure de Tunis).
+
+{\small
+\begin{longtable}{L{2.4cm}L{1.6cm}L{11.2cm}}
+\caption{Journal du projet}\label{tab:journal}\\
+\toprule
+\tete \textbf{Date} & \textbf{Outil} & \textbf{Événement}\\
+\midrule
+\endfirsthead
+\toprule
+\tete \textbf{Date} & \textbf{Outil} & \textbf{Événement}\\
+\midrule
+\endhead
+27 oct. & GitHub & Tag \code{v0.0-inception} : vision, acteurs, cas d'utilisation\\
+28 oct. & GitHub & Tag \code{v0.1-elaboration} : architecture en couches et CI\\
+25 nov. & GitHub & Tag \code{v0.2-construction} : UC3 complet avec ses tests\\
+1\textsuperscript{er} déc. & GitHub & TP1 validé ; tag \code{v0.2.1-2tup}\\
+1\textsuperscript{er} déc. & GitHub & Fonctionnalité originale choisie : les Parties ouvertes (UC7 à UC9)\\
+1\textsuperscript{er} déc. 16h12 & GitHub & PR \#18 fusionnée : UC8 rejoindre une partie (Fares Jebali)\\
+1\textsuperscript{er} déc. 16h33 & GitHub & Socle commun des parties ouvertes publié : chacun peut démarrer sa story\\
+1\textsuperscript{er} déc. 17h02 & Jira & Projet configuré, backlog importé, Sprint 1 créé et lancé\\
+1\textsuperscript{er} déc. 17h27 & GitHub & PR \#19 fusionnée : UC9 niveau de jeu (Idriss Rebah), première story d'un autre membre\\
+1\textsuperscript{er} déc. 18h12 & GitHub & PR \#21 fusionnée : lister et filtrer les parties ouvertes (Rayen Guedri)\\
+1\textsuperscript{er} déc. 18h13 & GitHub & PR \#22 fusionnée : correction du bug de réservation d'un créneau passé (Idriss Rebah)\\
+1\textsuperscript{er} déc. 19h33 & GitHub & PR \#23 fusionnée : UC2 consulter les disponibilités (Rayen Guedri)\\
+1\textsuperscript{er} déc. 20h12 & GitHub & PR \#24 fusionnée : UC7 ouvrir une partie (Ala Bouzidi)\\
+1\textsuperscript{er} déc. 21h41 & GitHub & PR \#25 fusionnée : UC5 annuler une réservation (Ala Bouzidi)\\
+1\textsuperscript{er} déc. 22h10 & GitHub & PR \#26 fusionnée : règle des 6 heures et quitter une partie (Khalil Chikhaoui)\\
+2 déc. 13h20 & Jira & UC2, UC5 et le bug tirés du backlog et rattachés au Sprint 1, terminé en avance\\
+2 déc. 13h35 & GitHub, Jira & PR \#27 fusionnée : diagrammes et tests d'intégration (Mohamed Mehdi Frikha) ; PB-17 Terminé\\
+2 déc. 13h39 & Jira & Affinage du backlog : sprints 2 et 3 replanifiés et renommés « Paiement » et « Comptes et rendu »\\
+4 déc. 16h56 & Jira & Début du travail du Sprint 2 et du Sprint 3 : UC4, partage du paiement, UC1, UC6 et rapport passent En cours\\
+8 déc. 10h07 & GitHub & PR \#28 fusionnée : UC1 inscription et authentification (Idriss Rebah)\\
+8 déc. 18h25 & GitHub, Jira & PR \#29 fusionnée : UC4 paiement en ligne (Khalil Chikhaoui) ; PB-6 Terminé\\
+8 déc. 19h25 & GitHub & PR \#30 fusionnée : partage du paiement en 4 (Mohamed Mehdi Frikha)\\
+8 déc. 19h33 & Jira & Sprints 1 et 2 clôturés, Sprint 3 lancé\\
+8 déc. 19h34 & Jira & Epic Parties ouvertes (PB-2) terminé : ses 7 stories et tâches sont faites\\
+9 déc. 00h02 & GitHub & PR \#31 fusionnée : UC6 gérer les terrains et créneaux (Ala Bouzidi)\\
+9 déc. 00h04 & Jira & UC6 (PB-9) Terminé ; l'Epic Réservation de créneaux (PB-1) est terminé\\
+10 déc. & Jira & Dates de début et de fin ajoutées aux 3 Epics : la Roadmap affiche le projet\\
+10 déc. & Jira, GitHub & Rapport terminé (PB-21), Sprint 3 clôturé, tag \code{v0.3-construction}\\
+\bottomrule
+\end{longtable}
+}
+
+%=================================================================
+\section{Rétrospectives et bilan}\label{sec:retro}
+
+\subsection{Rétrospectives}
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{lYYY}
+\toprule
+\tete \textbf{Sprint} & \textbf{Ce qui a bien marché} & \textbf{Ce qui a posé problème} & \textbf{Amélioration retenue}\\
+\midrule
+Sprint 1 & Le socle commun livré en premier : 6 personnes ont travaillé en parallèle, 8 PR fusionnées le premier jour sans conflit & Vélocité sous-estimée (24 points prévus, 45 réalisés) ; un commit signé par une identité Git par défaut au lieu du compte du membre & Engager plus de points au sprint suivant ; vérifier l'auteur des commits avant chaque fusion\\
+Sprint 2 & Paiement externe isolé derrière une passerelle et testé avec un bouchon, sans service réel & Travail fusionné le 8 décembre, 2 jours après la fin du sprint ; sprints ni clôturés ni lancés à temps dans Jira & Fusionner au fil de l'eau ; le Scrum Master clôture chaque sprint dans Jira le dernier jour\\
+Sprint 3 & UC1 et UC6 livrés avec leurs tests ; tous les Epics fonctionnels terminés & Rapport rédigé en fin de sprint & Commencer le rapport dès le premier sprint\\
+\bottomrule
+\end{tabularx}
+\caption{Rétrospectives des 3 sprints}
+\end{table}
+
+\subsection{Bilan}
+
+Le Product Goal est atteint. Un joueur réserve et paie un créneau sans double réservation. Il trouve 3 partenaires de son niveau et partage le prix du terrain en 4. Les 9 cas d'utilisation sont livrés, 265 tests passent et la CI est verte sur \code{main}.
+
+Scrum a surtout servi à répartir le travail entre 6 personnes. Les stories petites et indépendantes, le socle commun et une branche par story ont évité les conflits. Jira a rendu visible le retard du Sprint 2, que le dépôt seul n'aurait pas montré. La leçon principale est de faire vivre l'outil au rythme du sprint : lancer, mettre à jour et clôturer à la bonne date.
+
+%=================================================================
+\clearpage
+\appendix
+\section{Annexe : captures Jira}
+
+\newcommand{\capture}[3]{%
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{#1}
+\caption{#2}\label{#3}
+\end{figure}}
+
+\capture{jira-a1.png}{\textbf{Tableau Scrum du Sprint 3.} Colonnes À faire, En cours, Terminé : UC1 et UC6 terminés, le rapport en cours.}{fig:a1}
+\capture{jira-a2.png}{\textbf{Backlog.} Le Sprint 3 avec son Sprint Goal, ses dates et ses 15 points ; le Product Backlog est vide, tout a été planifié.}{fig:a2}
+\capture{jira-a3.png}{\textbf{Roadmap (vue Chronologie).} Les 3 Epics sur leur période, les 3 sprints de décembre en haut ; les 3 Epics sont terminés et chacun a un responsable (le Product Owner pour les Epics fonctionnels, le Scrum Master pour le socle technique).}{fig:a3}
+\capture{jira-a4.png}{\textbf{Vue d'ensemble du projet.} Les 21 tickets par état, par type (Story, Tâche, Epic, Bug) et par personne assignée : tous terminés, chacun assigné à l'un des 6 membres.}{fig:a4}
+\capture{jira-a5.png}{\textbf{Types et priorités des tickets.} Chaque ticket a un type (Epic, Story, Task, Bug) et une priorité (Highest à Low).}{fig:a5}
+\capture{jira-a6.png}{\textbf{Burndown du Sprint 1 (Story Points).} Le sprint démarre à 24 points et descend à 11 dès le 1\textsuperscript{er} décembre au soir. Les 11 points restants correspondent à UC8 (PB-14, 8 pts) et au socle commun (PB-19, 3 pts) : déjà terminés et fusionnés quand le backlog a été importé dans Jira, ils ont été créés directement au statut Terminé, et Jira n'a jamais enregistré leur passage en Terminé pendant le sprint. Les stories ajoutées en cours de sprint (UC2, UC5, le bug) n'apparaissent pas non plus, car elles étaient déjà terminées quand elles ont été rattachées au sprint.}{fig:a6}
+\capture{jira-a7.png}{\textbf{Burndown du Sprint 2 (Story Points).} Les 13 points restent à faire jusqu'au 8 décembre au soir, puis tombent à 0 : UC4 et le partage du paiement ont été fusionnés ce jour-là, deux jours après la fin prévue du sprint (ligne « Planned end »).}{fig:a7}
+\capture{jira-a8.png}{\textbf{Burndown du Sprint 3 (Story Points).} 15 points au départ, 10 après UC1 le 8 décembre, 5 après UC6 dans la nuit du 9. Les 5 derniers points, ce rapport, sont terminés le 10 décembre à la clôture du sprint.}{fig:a8}
+\capture{jira-a9.png}{\textbf{Rapport de vélocité.} Sprint 1 : 34 points résolus selon Jira ; Sprint 2 : 13 sur 13 ; Sprint 3 : 15 sur 15. Pour le Sprint 1, Jira affiche 34 et non 45 : il ne compte pas UC8 et le socle commun (11 points), créés déjà terminés lors de l'import (figure~\ref{fig:a6}).}{fig:a9}
+\capture{jira-a10.png}{\textbf{Sprint Report du Sprint 1.} Le journal des changements de périmètre montre les 5 tickets ajoutés en cours de sprint (21 points) : l'engagement passe de 24 à 45 points, tous réalisés.}{fig:a10}
+
+\end{document}

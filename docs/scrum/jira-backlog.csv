@@ -1,0 +1,123 @@
+Issue Id,Issue Type,Summary,Parent,Story point estimate,Priority,Status,Labels,Labels,Description
+1,Epic,Réservation de créneaux,,,High,À faire,uc,,"Réserver, payer et gérer les créneaux de padel en ligne (UC1 à UC6)."
+2,Epic,Parties ouvertes,,,High,En cours,uc,original,"Fonctionnalité originale : le padel se joue à 4. Un joueur qui a réservé un terrain ouvre les 3 autres places aux joueurs de son niveau (UC7, UC8, UC9). GitHub #10."
+3,Epic,Socle technique et qualité,,,Medium,En cours,technique,,"Architecture en couches, intégration continue, socle commun, outillage Scrum."
+10,Story,UC3 - Réserver un créneau,1,8,Highest,Terminé,uc,risque-technique,"En tant que joueur, je souhaite réserver un créneau libre afin de jouer sans passer par le téléphone.
+
+Critères d'acceptation :
+- Un créneau libre est réservé (201), statut EN_ATTENTE_PAIEMENT.
+- Créneau déjà pris : 409.
+- Créneau inexistant : 404.
+- 10 joueurs simultanés sur le même créneau : 1 succès, 9 conflits.
+
+GitHub #1 - branche feature/UC3-reserver-creneau."
+11,Story,UC2 - Consulter les disponibilités,1,3,Medium,À faire,uc,,"En tant que joueur, je souhaite voir les créneaux libres d'un jour afin de choisir quand jouer.
+
+Critères d'acceptation :
+- Seuls les créneaux LIBRE de la date demandée sont listés.
+- Chaque créneau indique terrain, heures et prix.
+- Une date sans créneau renvoie une liste vide.
+
+GitHub #3."
+12,Story,UC4 - Payer la réservation en ligne,1,8,High,À faire,uc,risque-technique,"En tant que joueur, je souhaite payer ma réservation en ligne afin qu'elle soit confirmée.
+
+Critères d'acceptation :
+- Paiement accepté : réservation CONFIRMEE.
+- Paiement refusé : réservation annulée, créneau LIBRE.
+- Le système de paiement externe est simulé par un bouchon dans les tests.
+
+GitHub #2."
+13,Story,UC5 - Annuler une réservation,1,3,Medium,À faire,uc,,"En tant que joueur, je souhaite annuler ma réservation afin de libérer le créneau si je ne peux pas venir.
+
+Critères d'acceptation :
+- La réservation passe ANNULEE et le créneau redevient LIBRE.
+- Aucun remboursement (RG3).
+- Seul le joueur de la réservation peut l'annuler.
+
+GitHub #4."
+14,Story,UC1 - S'inscrire / s'authentifier,1,5,Low,À faire,uc,,"En tant que joueur, je souhaite créer un compte et me connecter afin que mes réservations soient à mon nom.
+
+Critères d'acceptation :
+- Inscription avec e-mail et mot de passe (mot de passe haché).
+- Bons identifiants : jeton renvoyé.
+- Mauvais identifiants : 401.
+
+GitHub #5."
+15,Story,UC6 - Gérer les terrains et créneaux,1,5,Low,À faire,uc,,"En tant que gérant, je souhaite créer et modifier les terrains et créneaux afin de proposer des horaires aux joueurs.
+
+Critères d'acceptation :
+- Le gérant crée un terrain et des créneaux avec un prix.
+- Un créneau déjà réservé ne peut pas être supprimé.
+- Un joueur n'a pas accès à ces fonctions (403).
+
+GitHub #6."
+16,Bug,Un joueur peut réserver un créneau déjà passé,1,2,High,À faire,bug,,"Constat : POST /reservations accepte un créneau dont la date et l'heure sont passées (aucun contrôle de date dans ReservationService).
+
+Attendu : refus (409) d'un créneau déjà commencé.
+
+Reproduction : créer un créneau daté d'hier, puis POST /reservations : 201 au lieu d'un refus."
+20,Story,UC9 - Gérer son niveau de jeu,2,3,High,À faire,uc,,"En tant que joueur, je souhaite déclarer mon niveau de jeu (1 à 7) afin de trouver des partenaires de mon niveau.
+
+Critères d'acceptation :
+- Joueur créé avec un niveau entre 1 et 7 (201).
+- Niveau hors 1-7 : 422.
+- Changement de niveau d'un joueur existant (200), joueur inexistant : 404.
+
+GitHub #11 - Idriss Rebah - branche feature/UC9-niveau-jeu."
+21,Story,UC7 - Ouvrir une partie,2,5,High,À faire,uc,,"En tant que joueur qui a réservé un terrain, je souhaite ouvrir les 3 autres places de mon créneau afin de trouver des partenaires pour jouer à 4.
+
+Critères d'acceptation :
+- Partie OUVERTE avec 3 places libres, l'organisateur est le premier joueur (201).
+- Créneau non réservé par ce joueur : 403.
+- Partie déjà ouverte sur ce créneau : 409.
+- Niveaux invalides : 422.
+- Moins de 6 h avant le créneau : 409.
+
+GitHub #12 - Ala Bouzidi - branche feature/UC7-ouvrir-partie."
+22,Story,Lister et filtrer les parties ouvertes,2,3,Medium,À faire,,,"En tant que joueur, je souhaite voir les parties ouvertes compatibles avec mon niveau afin de choisir celle que je veux rejoindre.
+
+Critères d'acceptation :
+- Seules les parties OUVERTE à plus de 6 h du créneau sont listées.
+- Avec ?niveau=4, seules les parties dont la fourchette contient 4.
+- Terrain, date, heure, places libres et fourchette de niveau affichés.
+- Tri par date de créneau.
+
+GitHub #13 - Rayen Guedri - branche feature/parties-lister-filtrer."
+23,Story,UC8 - Rejoindre une partie ouverte,2,8,Highest,Terminé,uc,risque-technique,"En tant que joueur, je souhaite rejoindre une partie ouverte afin de jouer sans avoir à réserver moi-même un terrain.
+
+Critères d'acceptation :
+- Joueur de niveau compatible inscrit (201), une place de moins.
+- À la 4e place, la partie passe COMPLETE.
+- Partie inexistante 404, moins de 6 h avant 409.
+- Niveau incompatible 403, déjà inscrit 409, partie complète 409.
+- 5 joueurs pour la dernière place en même temps : 1 succès, 4 conflits.
+
+GitHub #14 (PR #18) - Fares Jebali - branche feature/UC8-rejoindre-partie."
+24,Story,Règle des 6 heures + quitter une partie,2,8,High,À faire,,,"En tant qu'organisateur, je souhaite décider 6 heures avant le créneau de maintenir ou d'annuler une partie incomplète afin de ne pas perdre le terrain.
+En tant que joueur inscrit, je souhaite quitter une partie afin de libérer ma place.
+
+Critères d'acceptation :
+- Quitter plus de 6 h avant : place libérée, une partie COMPLETE redevient OUVERTE.
+- L'organisateur ne peut pas quitter sa partie (403) ; après H-6 : 409.
+- Après H-6 : MAINTENIR donne MAINTENUE ; ANNULER donne ANNULEE et le créneau redevient LIBRE.
+- Seul l'organisateur décide (403).
+- Sans décision à H-2 : annulation automatique.
+
+GitHub #15 - Khalil Chikhaoui - branche feature/parties-regle-6h-quitter."
+25,Story,Partage du paiement en 4,2,5,Low,À faire,,,"En tant que joueur d'une partie, je souhaite payer seulement ma part (prix / 4) afin de partager équitablement le coût du terrain.
+
+Critères d'acceptation :
+- Chaque joueur paie prix / 4.
+- La partie n'est confirmée que quand les 4 parts sont payées.
+
+Dépend de UC4. GitHub #16."
+26,Task,Diagrammes de conception et tests d'intégration des parties ouvertes,2,5,Medium,À faire,,,"- Diagramme de classes des parties ouvertes (PlantUML + PNG).
+- Diagramme de séquence de UC8.
+- Test d'intégration du parcours complet : niveau, réservation, ouverture, 3 joueurs, partie COMPLETE.
+- Mise à jour de docs/tracabilite.md.
+
+GitHub #17 - Mohamed Mehdi Frikha - branche feature/parties-conception-tests."
+30,Task,Architecture de base en couches + intégration continue,3,5,High,Terminé,technique,,"Route de bout en bout contrôleur, service, repository, SQLite pour l'UC3 ; premier test automatisé ; CI GitHub Actions. Tag v0.1-elaboration. GitHub #9."
+31,Task,Socle commun des parties ouvertes,3,3,High,Terminé,technique,,"Tables joueurs, parties, participations ; repositories, services et routes avec un emplacement par User Story ; fixtures de test partagées."
+32,Task,Configurer le projet Jira Scrum,3,2,Medium,En cours,scrum,,"Espace Scrum PadelBook, Product Backlog, Epics, Story Points, priorités, sprints, membres de l'équipe."
+33,Task,Rédiger le document Scrum du TP2,3,5,Medium,À faire,scrum,,"Organisation de l'équipe, Product Goal, backlog, architecture, sprints, User Stories, maquettes, événements Scrum, DoD, suivi (Burndown, Velocity, Sprint Report)."

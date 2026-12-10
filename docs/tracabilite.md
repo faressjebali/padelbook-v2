@@ -5,9 +5,9 @@
 | UC3 – Réserver un créneau | #1 | `feature/UC3-reserver-creneau` | `ReservationController`, `ReservationService`, `CreneauRepository`, `ReservationRepository` (voir `diagrammes/classes-uc3.puml`) | unitaires : `tests/test_reservation_service_unit.py` · intégration : `tests/test_reserver_creneau.py` |
 | UC4 – Payer la réservation en ligne | #2 | `feature/UC4-paiement-en-ligne` | `paiement_controller`, `PaiementService`, `PasserellePaiement` / `PasserelleSimulee`, `PaiementRepository`, `ReservationRepository.changer_statut_si` (fiche : `docs/fiche-uc4.md`) | unitaires : `tests/test_payer_reservation_unit.py` · intégration et concurrence : `tests/test_payer_reservation.py` |
 | UC2 – Consulter les disponibilités | #3 | `feature/UC2-consulter-disponibilites` | `creneau_controller`, `CreneauService.consulter_disponibilites`, `CreneauRepository.lister_libres` | unitaires : `tests/test_consulter_disponibilites_unit.py` · intégration : `tests/test_consulter_disponibilites.py` |
-| UC5 – Annuler une réservation | #4 | `feature/UC5-annuler-reservation` | à venir (It3) | à venir |
+| UC5 – Annuler une réservation | #4 | `feature/UC5-annuler-reservation` | `reservation_controller.annuler_reservation`, `ReservationService.annuler`, `ReservationRepository.annuler`, `CreneauRepository.liberer` | unitaires : `tests/test_annuler_reservation_unit.py` · intégration : `tests/test_annuler_reservation.py` |
 | UC1 – S'inscrire / s'authentifier | #5 | `feature/UC1-authentification` | `AuthService`, `CompteRepository`, `auth_controller` (fiche : `docs/fiche-uc1.md`) | unitaires : `tests/test_authentification_unit.py` · intégration et concurrence : `tests/test_authentification.py` |
-| UC6 – Gérer les terrains et créneaux | #6 | `feature/UC6-gerer-terrains` | à venir (It3) | à venir |
+| UC6 – Gérer les terrains et créneaux | #6 | `feature/UC6-gerer-terrains` | `terrain_controller` (accès gérant via `AuthService.verifier_gerant`), `TerrainService`, `TerrainRepository`, `CreneauService.creer` / `modifier` / `supprimer`, `CreneauRepository.supprimer_si_libre` | unitaires : `tests/test_gerer_terrains_unit.py`, `tests/test_gerer_creneaux_unit.py` · intégration : `tests/test_gerer_terrains.py`, `tests/test_gerer_creneaux.py` |
 | **Epic Parties ouvertes** | #10 | – | socle : `PartieRepository`, `JoueurRepository`, `PartieService`, `JoueurService`, `partie_controller` (voir `diagrammes/classes-parties.puml`) | socle : `tests/test_parties_socle.py` · parcours complet : `tests/test_parcours_parties.py` |
 | UC9 – Gérer son niveau de jeu | #11 | `feature/UC9-niveau-jeu` | `JoueurService`, `JoueurRepository` | unitaires : `tests/test_niveau_joueur_unit.py` · intégration : `tests/test_niveau_joueur.py` |
 | UC7 – Ouvrir une partie | #12 | `feature/UC7-ouvrir-partie` | `PartieService.ouvrir_partie`, `PartieService.verifier_niveaux`, `ReservationRepository.trouver_par_creneau` | intégration et concurrence : `tests/test_ouvrir_partie.py` |
@@ -16,7 +16,7 @@
 | Règle des 6 heures + quitter | #15 | `feature/parties-regle-6h-quitter` | `PartieService.quitter`, `decider`, `annuler_parties_sans_decision`, `PartieRepository.liberer_place`, `maintenir_si_ouverte`, `annuler_si_ouverte`, `app/planificateur.py` | unitaires : `tests/test_regle_6h_quitter_unit.py` · intégration et concurrence : `tests/test_regle_6h_quitter.py` |
 | Diagrammes + tests d'intégration | #17 | `feature/parties-conception-tests` | diagrammes : `diagrammes/classes-parties.puml`, `diagrammes/sequence-uc8.puml` | intégration inter-US : `tests/test_parcours_parties.py` |
 | Partage du paiement en 4 | #16 | `feature/partage-paiement-4` | `PartagePaiementService`, `repartir`, `PartPaiementRepository`, routes `POST`/`GET /parties/{id}/paiement` (`paiement_controller`) ; garde-fous dans `PaiementService` (UC4), `PartieService.ouvrir_partie` (UC7) et `quitter`, `PartieRepository.paiement_commence` (fiche : `docs/fiche-parties-ouvertes.md`) | unitaires : `tests/test_partage_paiement_unit.py` · intégration et concurrence : `tests/test_partage_paiement.py` |
-| Bug : réserver un créneau déjà passé | #20 | à créer par Idriss Rebah | `ReservationService` | à venir (Sprint 2) |
+| Bug : réserver un créneau déjà passé | #20 | `fix/20-creneau-passe` | `ReservationService.est_commence` | unitaires : `test_bug20_creneau_passe_est_refuse`, `test_bug20_creneau_qui_commence_maintenant_est_refuse` (`tests/test_reservation_service_unit.py`) · intégration : `test_bug20_reserver_un_creneau_passe_renvoie_409` (`tests/test_reserver_creneau.py`) |
 
 ## Lien entre les tests de l'UC3 et la fiche UC
 
@@ -29,7 +29,7 @@
 
 ## Parcours des parties ouvertes : enchaînement des User Stories (#17)
 
-Les tests de chaque User Story préparent leurs données directement en base. `tests/test_parcours_parties.py` enchaîne au contraire les US **uniquement par l'API**, dans l'ordre réel d'utilisation (seul le créneau est créé en base, UC6 n'ayant pas encore de route).
+Les tests de chaque User Story préparent leurs données directement en base. `tests/test_parcours_parties.py` enchaîne au contraire les US **uniquement par l'API**, dans l'ordre réel d'utilisation (seul le créneau est créé en base : le test a été écrit avant les routes de l'UC6).
 
 | Étape du parcours | User Story | Route | Vérification |
 |---|---|---|---|
